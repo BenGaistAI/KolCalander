@@ -43,4 +43,55 @@
     <string name="settings_pin_invalid">הקוד חייב להיות 4 עד 8 ספרות</string>
     <string name="settings_pin_saved">הקוד נשמר</string>
     <string name="settings_pin_removed">הקוד הוסר</string>
+
+    <!-- Settings: reminders -->
+    <string name="settings_section_reminders">תזכורות</string>
+    <string name="settings_test_reminder">תזכורת ניסיון (בעוד 15 שניות)</string>
+    <string name="settings_test_reminder_scheduled">נקבעה. נעלו את המסך והניחו את הטלפון. התזכורת תופיע בעוד 15 שניות.</string>
+    <string name="settings_open_setup">בדיקת הרשאות והגדרות טלפון</string>
+    <string name="settings_repeat_interval">חזרה כל %1$d דקות עד אישור</string>
+    <string name="settings_max_rings">להשמיע עד %1$d פעמים</string>
+
+    <!-- Alarm (spoken / shown to the grandfather) -->
+    <string name="alarm_title">תזכורת</string>
+    <string name="alarm_tap_anywhere">לחץ בכל מקום כדי לאשר</string>
+    <string name="alarm_say_confirm">אפשר גם להגיד: אישרתי</string>
+    <string name="alarm_listening">מקשיב…</string>
+    <string name="alarm_screen_description">תזכורת: %1$s. לחץ בכל מקום במסך כדי לאשר</string>
+    <string name="alarm_confirm_action">אישרתי</string>
+    <string name="say_alarm_how_to_confirm">כדי לאשר, לחץ על המסך או אמור: אישרתי.</string>
+    <string name="say_alarm_confirmed">תודה. התזכורת אושרה.</string>
+    <string name="say_test_reminder">זוהי תזכורת ניסיון. אם אתה שומע אותי, התזכורות עובדות</string>
+    <string name="missed_title">תזכורת שלא אושרה</string>
+    <string name="channel_alarms">תזכורות</string>
+    <string name="channel_alarms_description">התזכורות המדוברות עצמן. אל תכבו.</string>
+    <string name="channel_missed">תזכורות שלא אושרו</string>
+
+    <!-- Setup (family) -->
+    <string name="setup_title">הגדרת הטלפון (למשפחה)</string>
+    <string name="setup_intro">כדי שהתזכורות לעולם לא ייחסמו, צריך לאשר כל אחד מהפריטים הבאים. לחצו על "תקן" ליד כל פריט שלא מוכן. כשחוזרים מההגדרות, המצב מתעדכן.</string>
+    <string name="setup_status_ok">✓ מוכן</string>
+    <string name="setup_status_missing">✗ צריך לתקן</string>
+    <string name="setup_status_manual">⚠ לבדוק ידנית</string>
+    <string name="setup_fix">תקן</string>
+    <string name="setup_done">סיום</string>
+    <string name="setup_notifications_title">התראות</string>
+    <string name="setup_notifications_text">בלי התראות, מסך התזכורת לא יכול להופיע. אשרו התראות, וודאו שהערוץ "תזכורות" פעיל.</string>
+    <string name="setup_fullscreen_title">מסך מלא מעל מסך הנעילה</string>
+    <string name="setup_fullscreen_text">מאפשר לתזכורת להדליק את המסך ולהופיע מעל מסך הנעילה. באנדרואיד 14 ומעלה צריך להפעיל ידנית: "התראות במסך מלא" ← הפעלה.</string>
+    <string name="setup_exact_title">שעונים מעוררים ותזכורות</string>
+    <string name="setup_exact_text">מאפשר לתזכורת לצלצל בדיוק בזמן.</string>
+    <string name="setup_battery_title">ללא הגבלת סוללה</string>
+    <string name="setup_battery_text">בלי זה הטלפון עלול "להרדים" את האפליקציה ותזכורות לא יופיעו. בחלון שנפתח בחרו "אפשר".</string>
+    <string name="setup_mic_title">מיקרופון</string>
+    <string name="setup_mic_text">לאישור תזכורת בקול ("אישרתי"), לשאלות ולהקלטת תזכורות.</string>
+    <string name="setup_recognition_title">זיהוי דיבור בעברית</string>
+    <string name="setup_recognition_text">דורש את אפליקציית Google. כדי שיעבוד גם בלי אינטרנט: אפליקציית Google ← תמונת פרופיל ← הגדרות ← קול ← זיהוי דיבור אופליין ← הורידו עברית.</string>
+    <string name="setup_tts_title">קול בעברית</string>
+    <string name="setup_tts_text">בהגדרות מנוע הדיבור בחרו "Speech Services by Google", ואז "התקנת נתוני קול" ← עברית.</string>
+    <string name="setup_oem_title">הגדרות סוללה של היצרן</string>
+    <string name="setup_oem_samsung">סמסונג: הגדרות ← טיפול בסוללה ובמכשיר ← סוללה ← הגבלות שימוש ברקע. ודאו ש"יומן" לא מופיע ב"אפליקציות במצב שינה" או "אפליקציות בשינה עמוקה", והוסיפו אותו ל"אפליקציות שאף פעם לא במצב שינה". בנוסף, בפרטי האפליקציה (כפתור "תקן") ← סוללה ← "ללא הגבלה".</string>
+    <string name="setup_oem_xiaomi">שיאומי: בפרטי האפליקציה (כפתור "תקן") הפעילו "הפעלה אוטומטית", ובחיסכון בסוללה בחרו "ללא הגבלות". מומלץ גם לנעול את האפליקציה במסך האפליקציות האחרונות.</string>
+    <string name="setup_oem_huawei">וואווי/הונור: הגדרות ← סוללה ← הפעלת אפליקציות ← "יומן" ← ניהול ידני, והפעילו את שלושת המתגים.</string>
+    <string name="setup_oem_generic">בפרטי האפליקציה (כפתור "תקן") ← סוללה, בחרו "ללא הגבלה" אם האפשרות קיימת.</string>
 </resources>

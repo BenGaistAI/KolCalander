@@ -23,8 +23,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.contentDescription
+import com.ben.kolcalendar.data.settings.AppSettings
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -44,6 +47,7 @@ import com.ben.kolcalendar.voice.Speaker
 @Composable
 fun SettingsScreen(
     onBack: () -> Unit,
+    onOpenSetup: () -> Unit,
     viewModel: SettingsViewModel = viewModel(),
 ) {
     val context = LocalContext.current
@@ -65,6 +69,34 @@ fun SettingsScreen(
             style = MaterialTheme.typography.headlineMedium,
             modifier = Modifier.semantics { heading() },
         )
+
+        // --- Reminders ---
+        SectionTitle(stringResource(R.string.settings_section_reminders))
+        var testScheduled by rememberSaveable { mutableStateOf(false) }
+        Button(onClick = {
+            viewModel.scheduleTestReminder()
+            testScheduled = true
+        }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.settings_test_reminder)) }
+        if (testScheduled) Text(stringResource(R.string.settings_test_reminder_scheduled), color = KolColors.Yellow)
+        OutlinedButton(onClick = onOpenSetup, modifier = Modifier.fillMaxWidth()) {
+            Text(stringResource(R.string.settings_open_setup))
+        }
+        settings?.let { s ->
+            Stepper(
+                label = stringResource(R.string.settings_repeat_interval, s.repeatIntervalMinutes),
+                value = s.repeatIntervalMinutes,
+                range = AppSettings.REPEAT_INTERVAL_RANGE,
+                onChange = viewModel::setRepeatInterval,
+            )
+            Stepper(
+                label = stringResource(R.string.settings_max_rings, s.maxRings),
+                value = s.maxRings,
+                range = AppSettings.MAX_RINGS_RANGE,
+                onChange = viewModel::setMaxRings,
+            )
+        }
+
+        HorizontalDivider(thickness = 2.dp, color = KolColors.Yellow)
 
         // --- Voice ---
         SectionTitle(stringResource(R.string.settings_section_voice))
@@ -129,6 +161,24 @@ fun SettingsScreen(
 
         OutlinedButton(onClick = onBack, modifier = Modifier.fillMaxWidth()) {
             Text(stringResource(R.string.back))
+        }
+    }
+}
+
+/** "−  label  +" row; the label states the current value in words for TalkBack. */
+@Composable
+private fun Stepper(label: String, value: Int, range: IntRange, onChange: (Int) -> Unit) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        OutlinedButton(onClick = { onChange(value - 1) }, enabled = value > range.first) {
+            Text("−", modifier = Modifier.semantics { contentDescription = "הפחת" })
+        }
+        Text(label, modifier = Modifier.weight(1f))
+        OutlinedButton(onClick = { onChange(value + 1) }, enabled = value < range.last) {
+            Text("+", modifier = Modifier.semantics { contentDescription = "הוסף" })
         }
     }
 }

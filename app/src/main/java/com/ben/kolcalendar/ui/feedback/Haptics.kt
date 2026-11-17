@@ -32,6 +32,24 @@ class Haptics(context: Context) {
         }
     }
 
+    /** Long buzz pattern when a reminder rings (works even if the phone is on silent). */
+    fun alarmBuzz() {
+        val v = vibrator ?: return
+        if (!v.hasVibrator()) return
+        val effect = VibrationEffect.createWaveform(longArrayOf(0, 800, 400, 800, 400, 800), -1)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            v.vibrate(effect, VibrationAttributes.createForUsage(VibrationAttributes.USAGE_ALARM))
+        } else {
+            @Suppress("DEPRECATION")
+            v.vibrate(
+                effect,
+                android.media.AudioAttributes.Builder()
+                    .setUsage(android.media.AudioAttributes.USAGE_ALARM)
+                    .build(),
+            )
+        }
+    }
+
     private companion object {
         const val PRESS_MS = 150L
     }

@@ -1,14 +1,21 @@
 package com.ben.kolcalendar.data.db
 
 import android.content.Context
+import androidx.room.AutoMigration
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 
-@Database(entities = [MemoEntity::class], version = 1, exportSchema = true)
+@Database(
+    entities = [MemoEntity::class, AlarmEntity::class],
+    version = 2,
+    exportSchema = true,
+    autoMigrations = [AutoMigration(from = 1, to = 2)],
+)
 abstract class AppDatabase : RoomDatabase() {
 
     abstract fun memoDao(): MemoDao
+    abstract fun alarmDao(): AlarmDao
 
     companion object {
         fun build(context: Context): AppDatabase =

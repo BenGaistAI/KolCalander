@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import com.ben.kolcalendar.ui.setup.SetupScreen
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -31,8 +33,8 @@ import com.ben.kolcalendar.ui.theme.KolColors
 import com.ben.kolcalendar.ui.theme.KolTheme
 import kotlinx.coroutines.launch
 
-/** The three screens of the app's main window. Kept as a simple enum: no nav library needed. */
-private enum class Screen { MAIN, PIN, SETTINGS }
+/** The screens of the app's main window. Kept as a simple enum: no nav library needed. */
+private enum class Screen { MAIN, PIN, SETTINGS, SETUP }
 
 class MainActivity : ComponentActivity() {
 
@@ -73,6 +75,11 @@ private fun AppNavigation() {
     val settingsViewModel: SettingsViewModel = viewModel()
     val scope = rememberCoroutineScope()
 
+    // The family installs the app, so its very first launch opens the permissions setup.
+    LaunchedEffect(Unit) {
+        if (!settingsViewModel.isSetupCompleted()) screen = Screen.SETUP
+    }
+
     BackHandler(enabled = screen != Screen.MAIN) { screen = Screen.MAIN }
 
     when (screen) {
@@ -90,7 +97,14 @@ private fun AppNavigation() {
         )
         Screen.SETTINGS -> SettingsScreen(
             onBack = { screen = Screen.MAIN },
+            onOpenSetup = { screen = Screen.SETUP },
             viewModel = settingsViewModel,
+        )
+        Screen.SETUP -> SetupScreen(
+            onDone = {
+                settingsViewModel.markSetupCompleted()
+                screen = Screen.MAIN
+            },
         )
     }
 }
