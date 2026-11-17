@@ -8,23 +8,38 @@ import com.ben.kolcalendar.KolApp
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import android.media.AudioAttributes
+import com.ben.kolcalendar.voice.AudioPlayer
+import com.ben.kolcalendar.voice.QuestionParser
+import java.time.LocalDate
 
 /**
  * DEBUG BUILDS ONLY (src/debug). Exercises speech recognition from adb without touching the
  * phone; the app must be in the foreground (microphone rule).
  *
  *   adb shell am broadcast -n com.ben.kolcalendar/.debug.DebugListenReceiver [--el max 10000] [--ei times 2]
+ *   adb shell am broadcast -n com.ben.kolcalendar/.debug.DebugListenReceiver --es ask "מה יש לי מחר"
  *
  * Results are logged under the tag "DebugListen".
  */
 class DebugListenReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        val listener = (context.applicationContext as KolApp).container.listener
+        val container = (context.applicationContext as KolApp).container
+        val listener = container.listener
         val max = intent.getLongExtra("max", 10_000L)
         val times = intent.getIntExtra("times", 1)
+        val question = intent.getStringExtra("ask")
         val pending = goAsync()
         CoroutineScope(Dispatchers.Main).launch {
             try {
+                if (question != null) {
+                    // Typed question → same parsing and answering as the "שאל" button.
+                    val q = QuestionParser.parse(question, LocalDate.now())
+                    val parts = container.agenda.answer(q)
+                    Log.i("DebugListen", "ask '$question' -> $q -> $parts")
+                    AudioPlayer.playSequence(parts, container.speaker, AudioAttributes.USAGE_ASSISTANT)
+                    return@launch
+                }
                 repeat(times) { i ->
                     val start = System.currentTimeMillis()
                     val result = listener.listen(max)

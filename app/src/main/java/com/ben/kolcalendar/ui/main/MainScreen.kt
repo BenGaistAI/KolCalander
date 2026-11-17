@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -44,9 +46,11 @@ fun MainScreen(
             .padding(16.dp),
     ) {
         // The ask button comes first so TalkBack's focus order is: ask, new reminder, settings.
+        val askState by viewModel.askState.collectAsStateWithLifecycle()
+        val listening = askState == MainViewModel.AskState.LISTENING
         BigButton(
-            label = stringResource(R.string.btn_ask),
-            description = stringResource(R.string.btn_ask_description),
+            label = stringResource(if (listening) R.string.alarm_listening else R.string.btn_ask),
+            description = stringResource(if (listening) R.string.alarm_listening else R.string.btn_ask_description),
             icon = painterResource(R.drawable.ic_mic),
             onClick = viewModel::onAskPressed,
             modifier = Modifier.weight(1f),

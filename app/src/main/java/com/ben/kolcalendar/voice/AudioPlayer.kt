@@ -3,23 +3,34 @@ package com.ben.kolcalendar.voice
 import android.media.AudioAttributes
 import android.media.MediaPlayer
 import android.util.Log
+import com.ben.kolcalendar.reminders.SpokenPart
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withTimeoutOrNull
 import java.io.File
 import kotlin.coroutines.resume
 
-/** Plays a recorded voice memo on the ALARM stream and suspends until it ends. */
+/** Plays his recorded voice memos and suspends until they end. */
 object AudioPlayer {
 
     private const val TAG = "AudioPlayer"
 
     /** @return false if the file is missing or couldn't be played. */
-    suspend fun playOnAlarmStream(path: String, maxMillis: Long = 60_000L): Boolean {
+    suspend fun play(path: String, usage: Int = AudioAttributes.USAGE_ALARM, maxMillis: Long = 60_000L): Boolean {
         if (!File(path).exists()) return false
-        return withTimeoutOrNull(maxMillis) { play(path) } ?: false
+        return withTimeoutOrNull(maxMillis) { playNow(path, usage) } ?: false
     }
 
-    private suspend fun play(path: String): Boolean = suspendCancellableCoroutine { cont ->
+    /** Says and plays [parts] in order, e.g. an answer that mentions a memo and then plays it. */
+    suspend fun playSequence(parts: List<SpokenPart>, speaker: Speaker, usage: Int) {
+        parts.forEachIndexed { i, part ->
+            when (part) {
+                is SpokenPart.Say -> speaker.speakAndWait(part.text, flush = i == 0)
+                is SpokenPart.Play -> play(part.audioPath, usage)
+            }
+        }
+    }
+
+    private suspend fun playNow(path: String, usage: Int): Boolean = suspendCancellableCoroutine { cont ->
         val player = MediaPlayer()
         fun done(ok: Boolean) {
             player.release()
@@ -28,7 +39,7 @@ object AudioPlayer {
         try {
             player.setAudioAttributes(
                 AudioAttributes.Builder()
-                    .setUsage(AudioAttributes.USAGE_ALARM)
+                    .setUsage(usage)
                     .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
                     .build()
             )

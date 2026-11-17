@@ -63,13 +63,18 @@ class AlarmService : Service() {
             return
         }
         var alarm = ring.alarm
-        if (alarm.isMorningSummary) {
-            // Built now, not when scheduled, so it reflects the calendar as it is this morning.
-            val text = container.calendarSync.morningSummaryText()
-            reminders.setSpokenText(alarm.id, text)
-            alarm = alarm.copy(spokenText = text)
-            // Schedule tomorrow's summary.
-            container.calendarSync.requestSync()
+        val howToConfirm = SpokenPart.Say(getString(R.string.say_alarm_how_to_confirm))
+        val parts: List<SpokenPart> = if (alarm.isMorningSummary) {
+            // Built now, not when scheduled, so it reflects the calendar as it is this morning,
+            // and includes playing the memos he recorded for today.
+            val summary = container.agenda.morningSummary()
+            alarm = alarm.copy(spokenText = summary.textOnly())
+            reminders.setSpokenText(alarm.id, alarm.spokenText)
+            container.calendarSync.requestSync() // schedules tomorrow's summary
+            summary + howToConfirm
+        } else {
+            // A memo plays his own recording first, then the spoken line.
+            listOfNotNull(alarm.audioPath?.let { SpokenPart.Play(it) }, SpokenPart.Say(alarm.spokenText), howToConfirm)
         }
         Log.i(TAG, "ringing ${alarm.key} (ring ${alarm.rings}, last=${ring.isLastRing})")
         enterForeground(alarm.spokenText)
@@ -80,14 +85,15 @@ class AlarmService : Service() {
         container.ringingState.setSpeaking(true)
         try {
             container.haptics.alarmBuzz()
-            alarm.audioPath?.let { AudioPlayer.playOnAlarmStream(it) }
-            container.alarmSpeaker.speakAndWait("${alarm.spokenText}. ${getString(R.string.say_alarm_how_to_confirm)}")
+            AudioPlayer.playSequence(parts, container.alarmSpeaker, AudioAttributes.USAGE_ALARM)
         } finally {
             container.ringingState.setSpeaking(false)
         }
 
         if (ring.isLastRing) {
             reminders.markMissed(alarm.id)
+            // A missed memo is over; don't keep announcing it in answers.
+            if (alarm.kind == AlarmKind.MEMO) alarm.sourceId?.let { container.memos.markDone(it) }
             ReminderNotifications.showMissed(this, alarm.id, alarm.spokenText)
             if (!reminders.hasRinging()) stopEverything()
         }

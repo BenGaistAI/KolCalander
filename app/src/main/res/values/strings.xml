@@ -8,7 +8,13 @@
     <string name="btn_new_reminder">תזכורת חדשה</string>
     <string name="btn_new_reminder_description">תזכורת חדשה. לחץ כדי להקליט תזכורת</string>
     <string name="say_welcome">שלום. כדי לשאול, לחץ על הכפתור העליון. כדי להוסיף תזכורת, לחץ על הכפתור התחתון.</string>
-    <string name="say_not_ready_yet">האפשרות הזאת עוד לא מוכנה</string>
+    <string name="say_ask_prompt">מה תרצה לדעת?</string>
+    <string name="say_ask_not_understood">לא הבנתי, נסה שוב. אפשר לשאול: מה יש לי היום, מה יש לי מחר, או מה הדבר הבא.</string>
+    <string name="say_ask_not_heard">לא שמעתי. מה תרצה לדעת?</string>
+    <string name="say_ask_error">משהו השתבש. נסה שוב. מה תרצה לדעת?</string>
+    <string name="say_ask_give_up">אפשר ללחוץ שוב על הכפתור שאל ולנסות שוב.</string>
+    <string name="say_calendar_error">לא הצלחתי לבדוק את היומן כרגע. נסה שוב מאוחר יותר.</string>
+    <string name="say_no_internet_short">נראה שאין חיבור לאינטרנט, ולכן אני לא מצליח להבין דיבור כרגע. נסה שוב מאוחר יותר.</string>
 
     <!-- New voice-memo reminder (grandfather) -->
     <string name="memo_title_preparing">מיד מקליטים…</string>

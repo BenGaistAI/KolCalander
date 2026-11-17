@@ -15,7 +15,6 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import java.time.Instant
 import java.time.ZoneId
 
 /**
@@ -77,21 +76,13 @@ class CalendarSync(
         reminders.sync(AlarmKind.MORNING, morning)
     }
 
-    /** Built at the moment the summary rings, so last-minute calendar changes are included. */
-    suspend fun morningSummaryText(): String {
-        val now = clock()
-        val zone = ZoneId.systemDefault()
-        return DaySummary.morningText(eventsForDayOf(now, zone).orEmpty(), now, zone)
-    }
-
-    /** Events of the local day containing [instant] (also used by voice questions in phase 5). */
-    suspend fun eventsForDayOf(instant: Long, zone: ZoneId): List<CalendarEvent>? {
+    /**
+     * Calendar events in [from, to) from the chosen calendar, for the morning summary and voice
+     * questions. Empty if no calendar is chosen; null if it couldn't be read.
+     */
+    suspend fun eventsBetween(from: Long, to: Long): List<CalendarEvent>? {
         val calendarId = settings.current().calendarId ?: return emptyList()
         if (!calendar.hasPermission()) return null
-        val day = Instant.ofEpochMilli(instant).atZone(zone).toLocalDate()
-        // Widen by a day each side: all-day instances are stored in UTC.
-        val from = day.minusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
-        val to = day.plusDays(2).atStartOfDay(zone).toInstant().toEpochMilli()
         return readEvents(calendarId, from, to)
     }
 

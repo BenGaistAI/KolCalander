@@ -9,6 +9,7 @@ import com.ben.kolcalendar.data.memo.MemoRepository
 import com.ben.kolcalendar.reminders.CalendarSync
 import com.ben.kolcalendar.reminders.DaySummary
 import com.ben.kolcalendar.data.settings.SettingsRepository
+import com.ben.kolcalendar.reminders.Agenda
 import com.ben.kolcalendar.reminders.AlarmKind
 import com.ben.kolcalendar.reminders.AlarmScheduler
 import com.ben.kolcalendar.reminders.AlarmService
@@ -52,6 +53,9 @@ class AppContainer(context: Context) {
     val memos: MemoRepository by lazy {
         MemoRepository(appContext, database.memoDao(), reminders)
     }
+
+    /** Calendar events + his memos: answers questions and builds the morning summary. */
+    val agenda: Agenda by lazy { Agenda(calendarSync, memos) }
 
     /** He confirmed (tap, voice, or notification button): silence everything that's ringing. */
     suspend fun confirmRinging(context: Context) {

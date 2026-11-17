@@ -17,11 +17,11 @@ class DaySummaryTest {
         LocalDateTime.of(date, java.time.LocalTime.of(h, m)).atZone(zone).toInstant().toEpochMilli()
 
     private fun timed(id: Long, title: String, h: Int, m: Int = 0, date: LocalDate = day) =
-        CalendarEvent(id, title, at(h, m, date), at(h, m, date) + 3_600_000, allDay = false)
+        CalendarEvent(id, title, at(h, m, date), at(h, m, date) + 3_600_000, allDay = false).toAgendaItem()
 
     /** All-day instances are stored as UTC midnight to UTC midnight. */
-    private fun allDay(id: Long, title: String, date: LocalDate = day) = CalendarEvent(
-        id, title,
+    private fun allDay(id: Long, title: String, date: LocalDate = day) = AgendaItem(
+        title,
         date.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli(),
         date.plusDays(1).atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli(),
         allDay = true,
