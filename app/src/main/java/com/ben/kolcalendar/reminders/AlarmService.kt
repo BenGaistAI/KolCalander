@@ -62,7 +62,15 @@ class AlarmService : Service() {
             if (!reminders.hasRinging()) stopEverything()
             return
         }
-        val alarm = ring.alarm
+        var alarm = ring.alarm
+        if (alarm.isMorningSummary) {
+            // Built now, not when scheduled, so it reflects the calendar as it is this morning.
+            val text = container.calendarSync.morningSummaryText()
+            reminders.setSpokenText(alarm.id, text)
+            alarm = alarm.copy(spokenText = text)
+            // Schedule tomorrow's summary.
+            container.calendarSync.requestSync()
+        }
         Log.i(TAG, "ringing ${alarm.key} (ring ${alarm.rings}, last=${ring.isLastRing})")
         enterForeground(alarm.spokenText)
         acquireWakeLock()

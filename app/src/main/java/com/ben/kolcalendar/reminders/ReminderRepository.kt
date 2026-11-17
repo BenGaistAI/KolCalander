@@ -82,6 +82,9 @@ class ReminderRepository(
 
     suspend fun hasRinging(): Boolean = dao.getRinging().isNotEmpty()
 
+    /** For texts built at ring time (morning summary), so the alarm screen shows them too. */
+    suspend fun setSpokenText(alarmId: Long, text: String) = dao.setSpokenText(alarmId, text)
+
     /**
      * Re-registers every pending alarm with AlarmManager. AlarmManager forgets everything on
      * reboot (and on app update), so this runs from [BootReceiver] and on app start.

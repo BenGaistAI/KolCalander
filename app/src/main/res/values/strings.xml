@@ -67,7 +67,31 @@
     <string name="channel_alarms_description">התזכורות המדוברות עצמן. אל תכבו.</string>
     <string name="channel_missed">תזכורות שלא אושרו</string>
 
+    <!-- Settings: shared calendar + morning summary -->
+    <string name="settings_section_calendar">יומן משותף</string>
+    <string name="calendar_need_permission">כדי לקרוא את התורים מהיומן המשותף צריך לאשר גישה ליומן.</string>
+    <string name="calendar_grant">אשר גישה ליומן</string>
+    <string name="calendar_choose">בחרו את היומן שבו המשפחה מוסיפה את התורים:</string>
+    <string name="calendar_none_found">לא נמצאו יומנים. ודאו שחשבון Google מחובר לטלפון ושהיומן מסונכרן.</string>
+    <string name="calendar_not_syncing">⚠ היומן לא מסונכרן בטלפון! באפליקציית Google Calendar: תפריט ← הגדרות ← בחרו את היומן ← הפעילו "סנכרון".</string>
+    <string name="calendar_upcoming">האירועים הקרובים (שבוע):</string>
+    <string name="calendar_upcoming_none">אין אירועים בשבוע הקרוב.</string>
+    <string name="calendar_refresh">רענן</string>
+    <string name="offsets_title">מתי להזכיר על כל אירוע:</string>
+    <string name="offsets_none_warning">⚠ לא נבחר אף זמן: לא יהיו תזכורות לאירועים מהיומן (רק סיכום הבוקר).</string>
+    <string name="offset_at_time">בזמן האירוע</string>
+    <string name="offset_15">רבע שעה לפני</string>
+    <string name="offset_30">חצי שעה לפני</string>
+    <string name="offset_60">שעה לפני</string>
+    <string name="offset_120">שעתיים לפני</string>
+    <string name="offset_hours">%1$d שעות לפני</string>
+    <string name="morning_enabled">סיכום בוקר מדובר</string>
+    <string name="morning_time">שעת סיכום הבוקר: %1$s</string>
+    <string name="morning_test">השמע סיכום בוקר לניסיון (בעוד 15 שניות)</string>
+
     <!-- Setup (family) -->
+    <string name="setup_calendar_title">גישה ליומן</string>
+    <string name="setup_calendar_text">כדי לקרוא את התורים שהמשפחה מוסיפה ליומן Google המשותף. אחרי האישור, בחרו את היומן במסך ההגדרות.</string>
     <string name="setup_title">הגדרת הטלפון (למשפחה)</string>
     <string name="setup_intro">כדי שהתזכורות לעולם לא ייחסמו, צריך לאשר כל אחד מהפריטים הבאים. לחצו על "תקן" ליד כל פריט שלא מוכן. כשחוזרים מההגדרות, המצב מתעדכן.</string>
     <string name="setup_status_ok">✓ מוכן</string>

@@ -129,6 +129,7 @@ private fun StepCard(title: String, explanation: String, ok: Boolean?, onFix: ()
 }
 
 private fun SetupStep.titleRes(): Int = when (this) {
+    SetupStep.CALENDAR -> R.string.setup_calendar_title
     SetupStep.NOTIFICATIONS -> R.string.setup_notifications_title
     SetupStep.FULL_SCREEN -> R.string.setup_fullscreen_title
     SetupStep.EXACT_ALARMS -> R.string.setup_exact_title
@@ -141,6 +142,7 @@ private fun SetupStep.titleRes(): Int = when (this) {
 
 private fun SetupStep.explanation(context: Context, manufacturer: String): String = context.getString(
     when (this) {
+        SetupStep.CALENDAR -> R.string.setup_calendar_text
         SetupStep.NOTIFICATIONS -> R.string.setup_notifications_text
         SetupStep.FULL_SCREEN -> R.string.setup_fullscreen_text
         SetupStep.EXACT_ALARMS -> R.string.setup_exact_text

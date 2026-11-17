@@ -2,7 +2,11 @@ package com.ben.kolcalendar
 
 import android.content.Context
 import android.media.AudioAttributes
+import com.ben.kolcalendar.data.calendar.CalendarRepository
+import com.ben.kolcalendar.data.db.AlarmEntity
 import com.ben.kolcalendar.data.db.AppDatabase
+import com.ben.kolcalendar.reminders.CalendarSync
+import com.ben.kolcalendar.reminders.DaySummary
 import com.ben.kolcalendar.data.settings.SettingsRepository
 import com.ben.kolcalendar.reminders.AlarmKind
 import com.ben.kolcalendar.reminders.AlarmScheduler
@@ -39,6 +43,11 @@ class AppContainer(context: Context) {
     }
     val ringingState = RingingState()
 
+    val calendarRepository = CalendarRepository(appContext)
+    val calendarSync: CalendarSync by lazy {
+        CalendarSync(appContext, calendarRepository, settings, reminders)
+    }
+
     /** He confirmed (tap, voice, or notification button): silence everything that's ringing. */
     suspend fun confirmRinging(context: Context) {
         val confirmed = reminders.confirmAllRinging()
@@ -56,6 +65,19 @@ class AppContainer(context: Context) {
                 kind = AlarmKind.TEST,
                 triggerAtMillis = now + delayMillis,
                 spokenText = appContext.getString(R.string.say_test_reminder),
+            )
+        )
+    }
+
+    /** Settings → "play morning summary now": rings like the real one, with today's events. */
+    suspend fun scheduleTestMorningSummary(delayMillis: Long): Long {
+        val now = System.currentTimeMillis()
+        return reminders.scheduleOne(
+            PlannedAlarm(
+                key = "${AlarmEntity.MORNING_TEST_KEY_PREFIX}$now",
+                kind = AlarmKind.TEST,
+                triggerAtMillis = now + delayMillis,
+                spokenText = DaySummary.MORNING_PLACEHOLDER,
             )
         )
     }

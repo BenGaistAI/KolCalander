@@ -12,6 +12,9 @@
         android:name="android.permission.SCHEDULE_EXACT_ALARM"
         android:maxSdkVersion="32" />
 
+    <!-- Read the shared Google Calendar already synced to the phone (read-only). -->
+    <uses-permission android:name="android.permission.READ_CALENDAR" />
+
     <!-- Re-register alarms after a reboot. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
@@ -80,6 +83,11 @@
             android:name=".reminders.AlarmService"
             android:exported="false"
             android:foregroundServiceType="mediaPlayback" />
+
+        <service
+            android:name=".reminders.CalendarSyncJobService"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
 
         <receiver
             android:name=".reminders.AlarmReceiver"

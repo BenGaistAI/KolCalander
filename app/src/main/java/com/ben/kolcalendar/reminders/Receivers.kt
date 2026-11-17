@@ -43,7 +43,11 @@ class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         Log.i("BootReceiver", "rescheduling after ${intent.action}")
         val container = (context.applicationContext as KolApp).container
-        goAsyncLaunch { container.reminders.rescheduleAll() }
+        CalendarJobs.ensureScheduled(context)
+        goAsyncLaunch {
+            container.reminders.rescheduleAll()
+            container.calendarSync.sync()
+        }
     }
 }
 

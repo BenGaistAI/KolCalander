@@ -29,4 +29,12 @@ data class AlarmEntity(
     val createdAtMillis: Long,
 ) {
     fun toDiffEntry() = AlarmDiff.Stored(id, key, status, triggerAtMillis, spokenText)
+
+    /** The morning summary (real or the settings test): its text is built when it rings. */
+    val isMorningSummary: Boolean
+        get() = kind == AlarmKind.MORNING || key.startsWith(MORNING_TEST_KEY_PREFIX)
+
+    companion object {
+        const val MORNING_TEST_KEY_PREFIX = "test-morning:"
+    }
 }

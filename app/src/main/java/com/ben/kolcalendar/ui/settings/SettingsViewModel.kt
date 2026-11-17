@@ -5,11 +5,15 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.ben.kolcalendar.KolApp
 import com.ben.kolcalendar.R
+import com.ben.kolcalendar.data.calendar.CalendarEvent
+import com.ben.kolcalendar.data.calendar.CalendarInfo
 import com.ben.kolcalendar.data.settings.AppSettings
 import com.ben.kolcalendar.data.settings.SettingsRepository
 import com.ben.kolcalendar.voice.Speaker
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -23,6 +27,67 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
         repo.settings.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     val ttsStatus: StateFlow<Speaker.Status> = speaker.status
+
+    // --- Shared calendar ---
+
+    private val _calendars = MutableStateFlow<List<CalendarInfo>>(emptyList())
+    val calendars: StateFlow<List<CalendarInfo>> = _calendars.asStateFlow()
+
+    /** Next events from the chosen calendar, so the family can see the sync works. null = not loaded. */
+    private val _upcoming = MutableStateFlow<List<CalendarEvent>?>(null)
+    val upcoming: StateFlow<List<CalendarEvent>?> = _upcoming.asStateFlow()
+
+    private val _hasCalendarPermission = MutableStateFlow(false)
+    val hasCalendarPermission: StateFlow<Boolean> = _hasCalendarPermission.asStateFlow()
+
+    fun refreshCalendar() {
+        viewModelScope.launch {
+            val cal = container.calendarRepository
+            _hasCalendarPermission.value = cal.hasPermission()
+            _calendars.value = cal.listCalendars()
+            val id = repo.current().calendarId
+            _upcoming.value = if (id == null || !cal.hasPermission()) emptyList() else {
+                val now = System.currentTimeMillis()
+                runCatching { cal.instances(id, now, now + UPCOMING_WINDOW_MILLIS) }.getOrDefault(emptyList())
+                    .filter { it.endMillis > now }
+                    .take(UPCOMING_COUNT)
+            }
+        }
+    }
+
+    fun selectCalendar(id: Long) {
+        viewModelScope.launch {
+            repo.setCalendarId(id)
+            container.calendarSync.requestSync()
+            refreshCalendar()
+        }
+    }
+
+    fun setOffsetEnabled(minutes: Int, enabled: Boolean) {
+        viewModelScope.launch {
+            val current = repo.current().eventOffsetsMinutes
+            repo.setEventOffsets(if (enabled) current + minutes else current - minutes)
+            container.calendarSync.requestSync()
+        }
+    }
+
+    fun setMorningEnabled(enabled: Boolean) {
+        viewModelScope.launch {
+            repo.setMorningSummaryEnabled(enabled)
+            container.calendarSync.requestSync()
+        }
+    }
+
+    fun setMorningMinute(minute: Int) {
+        viewModelScope.launch {
+            repo.setMorningSummaryMinuteOfDay(minute)
+            container.calendarSync.requestSync()
+        }
+    }
+
+    fun testMorningSummary() {
+        viewModelScope.launch { container.scheduleTestMorningSummary(TEST_REMINDER_DELAY_MILLIS) }
+    }
 
     fun testVoice() = speaker.speak(getApplication<Application>().getString(R.string.say_voice_test))
 
@@ -62,5 +127,7 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
     companion object {
         /** Enough time to press the power button and put the phone down. */
         const val TEST_REMINDER_DELAY_MILLIS = 15_000L
+        private const val UPCOMING_WINDOW_MILLIS = 7L * 24 * 60 * 60_000L
+        private const val UPCOMING_COUNT = 8
     }
 }

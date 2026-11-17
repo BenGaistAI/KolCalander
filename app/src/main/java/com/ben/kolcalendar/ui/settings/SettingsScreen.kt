@@ -70,6 +70,11 @@ fun SettingsScreen(
             modifier = Modifier.semantics { heading() },
         )
 
+        // --- Shared calendar + morning summary ---
+        settings?.let { CalendarSettingsSection(it, viewModel) }
+
+        HorizontalDivider(thickness = 2.dp, color = KolColors.Yellow)
+
         // --- Reminders ---
         SectionTitle(stringResource(R.string.settings_section_reminders))
         var testScheduled by rememberSaveable { mutableStateOf(false) }
@@ -167,24 +172,24 @@ fun SettingsScreen(
 
 /** "−  label  +" row; the label states the current value in words for TalkBack. */
 @Composable
-private fun Stepper(label: String, value: Int, range: IntRange, onChange: (Int) -> Unit) {
+internal fun Stepper(label: String, value: Int, range: IntRange, onChange: (Int) -> Unit, step: Int = 1) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         modifier = Modifier.fillMaxWidth(),
     ) {
-        OutlinedButton(onClick = { onChange(value - 1) }, enabled = value > range.first) {
+        OutlinedButton(onClick = { onChange(value - step) }, enabled = value - step >= range.first) {
             Text("−", modifier = Modifier.semantics { contentDescription = "הפחת" })
         }
         Text(label, modifier = Modifier.weight(1f))
-        OutlinedButton(onClick = { onChange(value + 1) }, enabled = value < range.last) {
+        OutlinedButton(onClick = { onChange(value + step) }, enabled = value + step <= range.last) {
             Text("+", modifier = Modifier.semantics { contentDescription = "הוסף" })
         }
     }
 }
 
 @Composable
-private fun SectionTitle(text: String) {
+internal fun SectionTitle(text: String) {
     Text(
         text,
         style = MaterialTheme.typography.titleLarge,

@@ -67,6 +67,12 @@ class MainActivity : ComponentActivity() {
             }
         }
     }
+
+    override fun onResume() {
+        super.onResume()
+        // Cheap and coalesced; also picks up a calendar permission granted a moment ago.
+        (application as KolApp).container.calendarSync.requestSync()
+    }
 }
 
 @Composable

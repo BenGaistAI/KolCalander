@@ -35,6 +35,9 @@ interface AlarmDao {
     @Query("SELECT * FROM alarms WHERE status = 'RINGING' ORDER BY triggerAtMillis")
     fun observeRinging(): Flow<List<AlarmEntity>>
 
+    @Query("UPDATE alarms SET spokenText = :text WHERE id = :id")
+    suspend fun setSpokenText(id: Long, text: String)
+
     @Query("UPDATE alarms SET status = :status WHERE id = :id")
     suspend fun setStatus(id: Long, status: AlarmStatus)
 

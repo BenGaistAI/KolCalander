@@ -17,7 +17,7 @@ import com.ben.kolcalendar.voice.Speaker
 
 /** Everything the phone must allow so reminders are never silently blocked. */
 enum class SetupStep {
-    NOTIFICATIONS, FULL_SCREEN, EXACT_ALARMS, BATTERY, MICROPHONE,
+    CALENDAR, NOTIFICATIONS, FULL_SCREEN, EXACT_ALARMS, BATTERY, MICROPHONE,
     SPEECH_RECOGNITION, HEBREW_VOICE, MANUFACTURER,
 }
 
@@ -30,6 +30,7 @@ class SetupChecks(private val context: Context, private val speaker: Speaker) {
 
     /** @return true = OK, false = needs fixing, null = can't be checked automatically. */
     fun isOk(step: SetupStep): Boolean? = when (step) {
+        SetupStep.CALENDAR -> granted(Manifest.permission.READ_CALENDAR)
         SetupStep.NOTIFICATIONS -> NotificationManagerCompat.from(context).areNotificationsEnabled()
         SetupStep.FULL_SCREEN -> ReminderNotifications.canUseFullScreen(context)
         SetupStep.EXACT_ALARMS -> AlarmScheduler(context).canScheduleExact()
@@ -56,6 +57,7 @@ class SetupChecks(private val context: Context, private val speaker: Speaker) {
 
     /** Runtime permission to request in-app, if this step has one and it can still be asked. */
     fun runtimePermission(step: SetupStep): String? = when (step) {
+        SetupStep.CALENDAR -> Manifest.permission.READ_CALENDAR
         SetupStep.NOTIFICATIONS ->
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) Manifest.permission.POST_NOTIFICATIONS else null
         SetupStep.MICROPHONE -> Manifest.permission.RECORD_AUDIO
@@ -65,6 +67,7 @@ class SetupChecks(private val context: Context, private val speaker: Speaker) {
     /** The system screen that fixes this step. */
     @SuppressLint("BatteryLife") // Exemption is the point: reminders must never be killed.
     fun settingsIntent(step: SetupStep): Intent = when (step) {
+        SetupStep.CALENDAR -> appDetails()
         SetupStep.NOTIFICATIONS -> Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
             .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
         SetupStep.FULL_SCREEN ->
