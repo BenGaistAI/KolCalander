@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">יומן</string>
+
+    <!-- Main screen (grandfather) -->
+    <string name="btn_ask">שאל</string>
+    <string name="btn_ask_description">שאל. לחץ ושאל מה יש לך היום</string>
+    <string name="btn_new_reminder">תזכורת חדשה</string>
+    <string name="btn_new_reminder_description">תזכורת חדשה. לחץ כדי להקליט תזכורת</string>
+    <string name="say_welcome">שלום. כדי לשאול, לחץ על הכפתור העליון. כדי להוסיף תזכורת, לחץ על הכפתור התחתון.</string>
+    <string name="say_not_ready_yet">האפשרות הזאת עוד לא מוכנה</string>
+
+    <!-- Family settings entry -->
+    <string name="settings_corner">הגדרות</string>
+    <string name="settings_corner_hint">החזק 3 שניות</string>
+    <string name="settings_corner_description">הגדרות למשפחה. דורש לחיצה ארוכה</string>
+    <string name="settings_corner_action">פתח הגדרות</string>
+
+    <!-- PIN gate -->
+    <string name="pin_title">קוד גישה להגדרות</string>
+    <string name="pin_label">קוד</string>
+    <string name="pin_enter">כניסה</string>
+    <string name="pin_wrong">קוד שגוי</string>
+    <string name="back">חזרה</string>
+
+    <!-- Settings (family) -->
+    <string name="settings_title">הגדרות (למשפחה)</string>
+    <string name="settings_section_voice">קול</string>
+    <string name="settings_tts_status">מצב דיבור: %1$s</string>
+    <string name="tts_status_initializing">בטעינה…</string>
+    <string name="tts_status_ready">עברית מוכנה</string>
+    <string name="tts_status_no_hebrew">חסר קול בעברית. יש להתקין את "Speech Services by Google" ולהוריד את הקול העברי.</string>
+    <string name="tts_status_failed">מנוע הדיבור לא זמין</string>
+    <string name="settings_test_voice">בדיקת קול</string>
+    <string name="say_voice_test">שלום, זו בדיקת קול. אם אתה שומע אותי, הכל תקין.</string>
+    <string name="settings_open_tts_settings">הגדרות מנוע דיבור</string>
+    <string name="settings_section_pin">קוד גישה</string>
+    <string name="settings_pin_current_none">אין קוד. ההגדרות נפתחות בלחיצה של 3 שניות.</string>
+    <string name="settings_pin_current_set">יש קוד גישה.</string>
+    <string name="settings_pin_new">קוד חדש (4–8 ספרות)</string>
+    <string name="settings_pin_save">שמור קוד</string>
+    <string name="settings_pin_remove">הסר קוד</string>
+    <string name="settings_pin_invalid">הקוד חייב להיות 4 עד 8 ספרות</string>
+    <string name="settings_pin_saved">הקוד נשמר</string>
+    <string name="settings_pin_removed">הקוד הוסר</string>
+</resources>
