@@ -27,6 +27,7 @@ import com.ben.kolcalendar.ui.theme.KolColors
 @Composable
 fun MainScreen(
     onOpenSettings: () -> Unit,
+    onNewReminder: () -> Unit,
     viewModel: MainViewModel = viewModel(),
 ) {
     val context = LocalContext.current
@@ -55,7 +56,10 @@ fun MainScreen(
             label = stringResource(R.string.btn_new_reminder),
             description = stringResource(R.string.btn_new_reminder_description),
             icon = painterResource(R.drawable.ic_alarm_add),
-            onClick = viewModel::onNewReminderPressed,
+            onClick = {
+                viewModel.onLeavingForNewReminder()
+                onNewReminder()
+            },
             modifier = Modifier.weight(1f),
             containerColor = KolColors.White,
         )

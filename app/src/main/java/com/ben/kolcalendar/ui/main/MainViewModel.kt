@@ -29,10 +29,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         speaker.speak(text(R.string.say_not_ready_yet))
     }
 
-    fun onNewReminderPressed() {
-        // Phase 4: start recording a voice memo.
-        speaker.speak(text(R.string.say_not_ready_yet))
-    }
+    /** The new-reminder screen speaks its own instructions right away; just cut off the welcome. */
+    fun onLeavingForNewReminder() = speaker.stop()
 
     /** Settings entry is for family; stop talking so it doesn't follow them in. */
     fun onLeavingForSettings() = speaker.stop()

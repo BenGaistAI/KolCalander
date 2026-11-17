@@ -21,6 +21,9 @@ interface MemoDao {
     @Query("SELECT * FROM memos ORDER BY triggerAtMillis")
     fun observeAll(): Flow<List<MemoEntity>>
 
+    @Query("SELECT * FROM memos")
+    suspend fun getAll(): List<MemoEntity>
+
     @Query("UPDATE memos SET done = 1 WHERE id = :id")
     suspend fun markDone(id: Long)
 

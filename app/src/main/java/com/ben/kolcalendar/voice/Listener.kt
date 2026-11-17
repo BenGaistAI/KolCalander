@@ -13,13 +13,20 @@ import android.speech.SpeechRecognizer
 import android.util.Log
 import androidx.annotation.MainThread
 import androidx.core.content.ContextCompat
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.coroutines.resume
 
 /**
- * One-shot Hebrew speech recognition with Android's built-in recognizer (no cloud API keys).
- * It works offline when the Hebrew offline speech pack is installed on the phone.
+ * One-shot Hebrew speech recognition with Android's built-in recognizer (no API keys).
+ *
+ * Notes from testing on a Samsung with "Speech Services by Google":
+ *  - There is no offline Hebrew model. Do NOT set EXTRA_PREFER_OFFLINE: it turns that into
+ *    LANGUAGE_NOT_SUPPORTED. Without it the service tries on-device first and silently falls
+ *    back to its online server, so recognition needs an internet connection.
+ *  - Creating a recognizer right after destroying one can fail at once with
+ *    SERVER_DISCONNECTED while the old service connection is torn down; retry after a pause.
  */
 class Listener(private val context: Context) {
 
@@ -29,6 +36,8 @@ class Listener(private val context: Context) {
         data object NothingHeard : Result
         data object NoPermission : Result
         data object NotAvailable : Result
+        /** A real network failure (recognition needs the internet for Hebrew). */
+        data object NoInternet : Result
         data class Failed(val errorCode: Int) : Result
     }
 
@@ -40,23 +49,35 @@ class Listener(private val context: Context) {
 
     /**
      * Listens once. Must be called on the main thread (SpeechRecognizer requirement).
-     * Gives up after [maxMillis] if the recognizer doesn't finish by itself.
+     * After [maxMillis] it asks the recognizer to finish and returns whatever was heard so far,
+     * so a long sentence is never thrown away.
      */
     @MainThread
     suspend fun listen(maxMillis: Long = 10_000L): Result {
         if (!hasPermission()) return Result.NoPermission
         if (!isAvailable()) return Result.NotAvailable
-        return withTimeoutOrNull(maxMillis) { listenOnce() } ?: Result.NothingHeard
+        var result = listenOnce(maxMillis)
+        if (result is Result.Failed && result.errorCode in RETRYABLE_ERRORS) {
+            Log.i(TAG, "retrying after ${errorName(result.errorCode)}")
+            delay(RETRY_DELAY_MS)
+            result = listenOnce(maxMillis)
+        }
+        return result
     }
 
-    private suspend fun listenOnce(): Result = suspendCancellableCoroutine { cont ->
+    private suspend fun listenOnce(maxMillis: Long): Result =
+        withTimeoutOrNull(maxMillis + RESULT_GRACE_MS) { recognize(maxMillis) } ?: Result.NothingHeard
+
+    private suspend fun recognize(maxMillis: Long): Result = suspendCancellableCoroutine { cont ->
         val main = Handler(Looper.getMainLooper())
         val recognizer = SpeechRecognizer.createSpeechRecognizer(context)
         var finished = false
+        val stopAtLimit = Runnable { if (!finished) recognizer.stopListening() }
 
         fun finish(result: Result) {
             if (finished) return
             finished = true
+            main.removeCallbacks(stopAtLimit)
             recognizer.destroy()
             if (cont.isActive) cont.resume(result)
         }
@@ -72,12 +93,13 @@ class Listener(private val context: Context) {
             }
 
             override fun onError(error: Int) {
-                Log.d(TAG, "recognizer error $error")
+                Log.w(TAG, "recognizer error $error (${errorName(error)})")
                 finish(
                     when (error) {
                         SpeechRecognizer.ERROR_NO_MATCH,
                         SpeechRecognizer.ERROR_SPEECH_TIMEOUT -> Result.NothingHeard
                         SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> Result.NoPermission
+                        in NETWORK_ERRORS -> Result.NoInternet
                         else -> Result.Failed(error)
                     }
                 )
@@ -97,15 +119,16 @@ class Listener(private val context: Context) {
             putExtra(RecognizerIntent.EXTRA_LANGUAGE, LANGUAGE)
             putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, LANGUAGE)
             putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 5)
-            putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
             putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, false)
         }
         recognizer.startListening(intent)
+        main.postDelayed(stopAtLimit, maxMillis)
 
         cont.invokeOnCancellation {
             main.post {
                 if (!finished) {
                     finished = true
+                    main.removeCallbacks(stopAtLimit)
                     recognizer.cancel()
                     recognizer.destroy()
                 }
@@ -116,5 +139,37 @@ class Listener(private val context: Context) {
     private companion object {
         const val TAG = "Listener"
         const val LANGUAGE = "he-IL"
+        const val RETRY_DELAY_MS = 600L
+        /** Time allowed for results to arrive after we ask the recognizer to stop. */
+        const val RESULT_GRACE_MS = 5_000L
+
+        // SpeechRecognizer error codes (literal values; some constants are newer than minSdk).
+        const val ERROR_NETWORK_TIMEOUT = 1
+        const val ERROR_NETWORK = 2
+        const val ERROR_SERVER = 4
+        const val ERROR_CLIENT = 5
+        const val ERROR_RECOGNIZER_BUSY = 8
+        const val ERROR_SERVER_DISCONNECTED = 11
+
+        val NETWORK_ERRORS = setOf(ERROR_NETWORK_TIMEOUT, ERROR_NETWORK, ERROR_SERVER)
+        /** Usually the "previous recognizer still closing" race, not a real failure. */
+        val RETRYABLE_ERRORS = setOf(ERROR_CLIENT, ERROR_RECOGNIZER_BUSY, ERROR_SERVER_DISCONNECTED)
+
+        fun errorName(code: Int) = when (code) {
+            1 -> "NETWORK_TIMEOUT"
+            2 -> "NETWORK"
+            3 -> "AUDIO"
+            4 -> "SERVER"
+            5 -> "CLIENT"
+            6 -> "SPEECH_TIMEOUT"
+            7 -> "NO_MATCH"
+            8 -> "RECOGNIZER_BUSY"
+            9 -> "INSUFFICIENT_PERMISSIONS"
+            10 -> "TOO_MANY_REQUESTS"
+            11 -> "SERVER_DISCONNECTED"
+            12 -> "LANGUAGE_NOT_SUPPORTED"
+            13 -> "LANGUAGE_UNAVAILABLE"
+            else -> "UNKNOWN"
+        }
     }
 }

@@ -47,8 +47,8 @@ object HebrewTime {
     fun partOfDay(hour24: Int): String = when (hour24) {
         in 4..11 -> "בבוקר"
         in 12..15 -> "בצהריים"
-        in 16..18 -> "אחר הצהריים"
-        in 19..22 -> "בערב"
+        in 16..17 -> "אחר הצהריים"
+        in 18..22 -> "בערב" // "בשש בערב" is how people say 18:00
         else -> "בלילה"
     }
 

@@ -43,6 +43,7 @@ class HebrewTimeTest {
         assertEquals("בשבע בערב", HebrewTime.at(19, 0))
         assertEquals("בשתים עשרה בלילה", HebrewTime.at(0, 0))
         assertEquals("בעשר בבוקר", HebrewTime.at(10, 0, alwaysPartOfDay = true))
-        assertEquals("בשש אחר הצהריים", HebrewTime.at(18, 0, alwaysPartOfDay = true))
+        assertEquals("בחמש אחר הצהריים", HebrewTime.at(17, 0, alwaysPartOfDay = true))
+        assertEquals("בשש בערב", HebrewTime.at(18, 0, alwaysPartOfDay = true))
     }
 }

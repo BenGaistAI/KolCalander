@@ -5,6 +5,7 @@ import android.media.AudioAttributes
 import com.ben.kolcalendar.data.calendar.CalendarRepository
 import com.ben.kolcalendar.data.db.AlarmEntity
 import com.ben.kolcalendar.data.db.AppDatabase
+import com.ben.kolcalendar.data.memo.MemoRepository
 import com.ben.kolcalendar.reminders.CalendarSync
 import com.ben.kolcalendar.reminders.DaySummary
 import com.ben.kolcalendar.data.settings.SettingsRepository
@@ -48,12 +49,16 @@ class AppContainer(context: Context) {
         CalendarSync(appContext, calendarRepository, settings, reminders)
     }
 
+    val memos: MemoRepository by lazy {
+        MemoRepository(appContext, database.memoDao(), reminders)
+    }
+
     /** He confirmed (tap, voice, or notification button): silence everything that's ringing. */
     suspend fun confirmRinging(context: Context) {
         val confirmed = reminders.confirmAllRinging()
         AlarmService.stop(context)
         if (confirmed.isNotEmpty()) speaker.speak(appContext.getString(R.string.say_alarm_confirmed))
-        // Phase 4: mark confirmed voice memos as done.
+        confirmed.filter { it.kind == AlarmKind.MEMO }.forEach { alarm -> alarm.sourceId?.let { memos.markDone(it) } }
     }
 
     /** Settings → "test reminder": rings in a few seconds so the family can lock the phone first. */

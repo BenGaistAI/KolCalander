@@ -10,6 +10,44 @@
     <string name="say_welcome">שלום. כדי לשאול, לחץ על הכפתור העליון. כדי להוסיף תזכורת, לחץ על הכפתור התחתון.</string>
     <string name="say_not_ready_yet">האפשרות הזאת עוד לא מוכנה</string>
 
+    <!-- New voice-memo reminder (grandfather) -->
+    <string name="memo_title_preparing">מיד מקליטים…</string>
+    <string name="memo_title_recording">מקליט…</string>
+    <string name="memo_sub_recording">דבר עכשיו</string>
+    <string name="memo_title_when">מתי להזכיר?</string>
+    <string name="memo_sub_confirm">כן או לא?</string>
+    <string name="memo_title_saving">שומר…</string>
+    <string name="btn_done_recording">סיימתי</string>
+    <string name="btn_say_when">אמור מתי</string>
+    <string name="btn_say_when_description">אמור מתי. לחץ ואמור מתי להזכיר לך</string>
+    <string name="btn_yes">כן</string>
+    <string name="btn_yes_description">כן, להזכיר %1$s</string>
+    <string name="btn_no">לא</string>
+    <string name="btn_no_description">לא, לבחור זמן אחר</string>
+    <string name="btn_cancel">ביטול</string>
+    <string name="say_memo_prompt">אחרי הצפצוף, אמור מה להזכיר לך.</string>
+    <string name="say_memo_recorded">הקלטתי.</string>
+    <string name="say_memo_nothing_heard">לא שמעתי כלום. התזכורת לא נשמרה. אפשר לנסות שוב.</string>
+    <string name="say_memo_too_short">ההקלטה קצרה מדי. התזכורת לא נשמרה. אפשר לנסות שוב.</string>
+    <string name="say_record_failed">לא הצלחתי להקליט. בקש עזרה מהמשפחה.</string>
+    <string name="say_no_mic_permission">אין לי אישור להשתמש במיקרופון. בקש עזרה מהמשפחה.</string>
+    <string name="say_ask_when">מתי להזכיר לך? למשל: מחר בעשר בבוקר, או בעוד שעה.</string>
+    <string name="say_ask_when_short">מתי להזכיר לך?</string>
+    <string name="say_when_again">בסדר. מתי להזכיר לך?</string>
+    <string name="say_when_not_understood">לא הבנתי, נסה שוב. למשל: מחר בעשר בבוקר, או בעוד שעה.</string>
+    <string name="say_when_not_heard">לא שמעתי. מתי להזכיר לך?</string>
+    <string name="say_when_in_past">השעה הזאת כבר עברה היום. מתי להזכיר לך?</string>
+    <string name="say_when_press_button">כשתהיה מוכן, לחץ על הכפתור הגדול ואמור מתי.</string>
+    <string name="say_recognition_unavailable">זיהוי הדיבור לא זמין כרגע. בקש עזרה מהמשפחה.</string>
+    <string name="say_recognition_error">משהו השתבש. נסה שוב. מתי להזכיר לך?</string>
+    <string name="say_no_internet">נראה שאין חיבור לאינטרנט, ולכן אני לא מצליח להבין דיבור כרגע. כשיחזור החיבור, לחץ על הכפתור הגדול ואמור מתי.</string>
+    <string name="say_confirm_when">אזכיר לך %1$s. נכון?</string>
+    <string name="say_confirm_not_understood">לא הבנתי. אמור כן או לא, או לחץ על הכפתור.</string>
+    <string name="say_confirm_press_button">לחץ על כן או על לא.</string>
+    <string name="say_memo_saved">התזכורת נשמרה. אזכיר לך %1$s.</string>
+    <string name="say_memo_cancelled">ביטלתי. התזכורת לא נשמרה.</string>
+    <string name="say_memo_alarm">זאת הייתה התזכורת שהקלטת</string>
+
     <!-- Family settings entry -->
     <string name="settings_corner">הגדרות</string>
     <string name="settings_corner_hint">החזק 3 שניות</string>
@@ -110,7 +148,7 @@
     <string name="setup_mic_title">מיקרופון</string>
     <string name="setup_mic_text">לאישור תזכורת בקול ("אישרתי"), לשאלות ולהקלטת תזכורות.</string>
     <string name="setup_recognition_title">זיהוי דיבור בעברית</string>
-    <string name="setup_recognition_text">דורש את אפליקציית Google. כדי שיעבוד גם בלי אינטרנט: אפליקציית Google ← תמונת פרופיל ← הגדרות ← קול ← זיהוי דיבור אופליין ← הורידו עברית.</string>
+    <string name="setup_recognition_text">משתמש בשירותי הדיבור של Google. שימו לב: לעברית אין כרגע זיהוי דיבור אופליין, ולכן שאלות, תזכורות קוליות ואישור בקול דורשים חיבור לאינטרנט (Wi-Fi או סלולרי). התזכורות עצמן, ההקראה בקול ואישור בלחיצה עובדים גם בלי אינטרנט.</string>
     <string name="setup_tts_title">קול בעברית</string>
     <string name="setup_tts_text">בהגדרות מנוע הדיבור בחרו "Speech Services by Google", ואז "התקנת נתוני קול" ← עברית.</string>
     <string name="setup_oem_title">הגדרות סוללה של היצרן</string>

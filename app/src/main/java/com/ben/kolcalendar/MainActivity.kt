@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import com.ben.kolcalendar.ui.memo.NewMemoScreen
 import com.ben.kolcalendar.ui.setup.SetupScreen
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
@@ -34,7 +35,7 @@ import com.ben.kolcalendar.ui.theme.KolTheme
 import kotlinx.coroutines.launch
 
 /** The screens of the app's main window. Kept as a simple enum: no nav library needed. */
-private enum class Screen { MAIN, PIN, SETTINGS, SETUP }
+private enum class Screen { MAIN, NEW_MEMO, PIN, SETTINGS, SETUP }
 
 class MainActivity : ComponentActivity() {
 
@@ -95,7 +96,9 @@ private fun AppNavigation() {
                     screen = if (settingsViewModel.isPinRequired()) Screen.PIN else Screen.SETTINGS
                 }
             },
+            onNewReminder = { screen = Screen.NEW_MEMO },
         )
+        Screen.NEW_MEMO -> NewMemoScreen(onDone = { screen = Screen.MAIN })
         Screen.PIN -> PinScreen(
             onUnlocked = { screen = Screen.SETTINGS },
             onBack = { screen = Screen.MAIN },

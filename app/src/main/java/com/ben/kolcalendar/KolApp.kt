@@ -22,7 +22,10 @@ class KolApp : Application() {
         ReminderNotifications.createChannels(this)
         // Belt and braces: re-register alarms whenever the process starts, in case the boot
         // broadcast was missed (some phones delay or drop it for "sleeping" apps).
-        appScope.launch { container.reminders.rescheduleAll() }
+        appScope.launch {
+            container.reminders.rescheduleAll()
+            container.memos.cleanup()
+        }
         CalendarJobs.ensureScheduled(this)
         container.calendarSync.requestSync()
     }

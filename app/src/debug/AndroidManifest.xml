@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Debug-build-only additions; merged into the debug APK, absent from release. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <!-- exported so adb can reach it; debug builds only. -->
+        <receiver
+            android:name=".debug.DebugListenReceiver"
+            android:exported="true" />
+    </application>
+</manifest>
