@@ -2,6 +2,7 @@ package com.ben.kolcalendar.reminders
 
 import com.ben.kolcalendar.reminders.SpokenPart.Play
 import com.ben.kolcalendar.reminders.SpokenPart.Say
+import com.ben.kolcalendar.voice.DayPart
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.time.LocalDate
@@ -111,6 +112,94 @@ class AnswersTest {
             listOf(Say("בוקר טוב. היום יש לך: באחת עשרה תזכורת שהקלטת."), Say("ההקלטה שלך:"), Play("/x")),
             parts,
         )
+    }
+
+    // --- periods ---
+
+    @Test
+    fun weekIsGroupedByDay() {
+        val items = listOf(
+            event("ארוחת בוקר", 7),                              // already over at 9:00
+            event("קונצרט", 18),
+            event("תור לרופא", 10, date = day.plusDays(2)),      // Friday
+            event("ביקור של בן", 15, date = day.plusDays(2)),
+        )
+        assertEquals(
+            listOf(Say("השבוע יש לך: היום: בשש קונצרט. ביום שישי: בעשר תור לרופא, בשלוש ביקור של בן.")),
+            Answers.range("השבוע", day, day.plusDays(3), items, at(9), zone),
+        )
+    }
+
+    @Test
+    fun emptyPeriod() {
+        assertEquals(
+            listOf(Say("בחודש הבא אין לך שום דבר מתוכנן.")),
+            Answers.range("בחודש הבא", day.plusDays(13), day.plusDays(43), emptyList(), at(9), zone),
+        )
+    }
+
+    @Test
+    fun longPeriodIsCut() {
+        val items = (0 until 12).map { event("פגישה $it", 10, date = day.plusDays(it.toLong() + 1)) }
+        val text = (Answers.range("החודש", day, day.plusDays(20), items, at(9), zone).single() as Say).text
+        assertEquals(true, text.endsWith(" ועוד 2 דברים."))
+    }
+
+    // --- part of day, past, find, reminders ---
+
+    @Test
+    fun eveningOnly() {
+        val items = listOf(event("תור לרופא", 10), event("קונצרט", 19))
+        assertEquals(listOf(Say("הערב יש לך: בשבע בערב קונצרט.")), Answers.dayPart(day, DayPart.EVENING, items, at(9), zone))
+        assertEquals(
+            listOf(Say("מחר בבוקר אין לך שום דבר מתוכנן.")),
+            Answers.dayPart(day.plusDays(1), DayPart.MORNING, items, at(9), zone),
+        )
+    }
+
+    @Test
+    fun yesterday() {
+        val items = listOf(event("תור לרופא", 10, date = day.minusDays(1)))
+        assertEquals(listOf(Say("אתמול היה לך: בעשר תור לרופא.")), Answers.pastDay(day.minusDays(1), items, at(9), zone))
+        assertEquals(listOf(Say("שלשום לא היה לך שום דבר מתוכנן.")), Answers.pastDay(day.minusDays(2), items, at(9), zone))
+    }
+
+    @Test
+    fun findsByForgivingMatch() {
+        val items = listOf(
+            event("ביקור של בן", 11),
+            event("תור לרופא", 10, date = day.plusDays(6)),
+            AgendaItem("בדיקת דם", at(8, date = day.plusDays(1)), at(8, date = day.plusDays(1)) + 1, isMemoItem = true),
+        )
+        assertEquals(
+            listOf(Say("תור לרופא: ביום שלישי, עשרים וארבעה בנובמבר, בעשר בבוקר.")),
+            Answers.find(listOf("התור", "לרופא"), items, at(9), zone),
+        )
+        assertEquals(
+            listOf(Say("בדיקת דם: מחר, תשעה עשר בנובמבר, בשמונה בבוקר.")),
+            Answers.find(listOf("בדיקה", "הדם"), items, at(9), zone),
+        )
+        assertEquals(
+            listOf(Say("ביקור של בן: היום, שמונה עשר בנובמבר, באחת עשרה בבוקר. כלומר בעוד שעתיים.")),
+            Answers.find(listOf("הביקור"), items, at(9), zone),
+        )
+        assertEquals(
+            listOf(Say("לא מצאתי ביומן משהו כזה בחודשיים הקרובים.")),
+            Answers.find(listOf("ניתוח"), items, at(9), zone),
+        )
+    }
+
+    @Test
+    fun hisRemindersListed() {
+        val memos = listOf(
+            AgendaItem("לקנות לחם", at(17, date = day.plusDays(2)), at(17, date = day.plusDays(2)) + 1, isMemoItem = true),
+            AgendaItem("בדיקת דם", at(8, date = day.plusDays(1)), at(8, date = day.plusDays(1)) + 1, isMemoItem = true),
+        )
+        assertEquals(
+            listOf(Say("התזכורות שלך: מחר בשמונה בדיקת דם, ביום שישי בחמש לקנות לחם.")),
+            Answers.reminders(memos, at(9), zone),
+        )
+        assertEquals(listOf(Say("אין לך תזכורות שהוספת.")), Answers.reminders(emptyList(), at(9), zone))
     }
 
     @Test

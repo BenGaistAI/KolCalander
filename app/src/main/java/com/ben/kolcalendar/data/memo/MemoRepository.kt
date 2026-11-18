@@ -65,6 +65,9 @@ class MemoRepository(
     /** Memos still to come (for voice questions and the morning summary). */
     suspend fun pending(): List<MemoEntity> = dao.getPending()
 
+    /** Every memo still stored (finished ones are kept a week), for "מה היה לי אתמול". */
+    suspend fun all(): List<MemoEntity> = dao.getAll()
+
     /** Deletes memos (and any audio) a week after their time, plus orphaned audio files. */
     suspend fun cleanup() = withContext(Dispatchers.IO) {
         val cutoff = clock() - KEEP_MILLIS

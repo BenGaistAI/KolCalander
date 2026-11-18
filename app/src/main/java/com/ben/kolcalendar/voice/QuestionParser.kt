@@ -1,11 +1,31 @@
 package com.ben.kolcalendar.voice
 
+import java.time.DayOfWeek
 import java.time.LocalDate
+
+/** Part of a day, for "מה יש לי הערב / מחר בבוקר". Matches items by their start hour. */
+enum class DayPart(val word: String) {
+    MORNING("בבוקר"), NOON("בצהריים"), AFTERNOON("אחר הצהריים"), EVENING("בערב"), NIGHT("בלילה");
+
+    fun contains(hour: Int): Boolean = when (this) {
+        MORNING -> hour in 4..11
+        NOON -> hour in 12..14
+        AFTERNOON -> hour in 12..17
+        EVENING -> hour in 17..23
+        NIGHT -> hour >= 20 || hour < 4
+    }
+}
 
 /** What he asked after pressing "שאל". Pure Kotlin, unit-tested. */
 sealed interface Question {
-    /** "מה יש לי היום / מחר / ביום שישי?" */
-    data class Day(val date: LocalDate) : Question
+    /** "מה יש לי היום / מחר / ביום שישי / ב-21/11 / הערב?"; a past date means "מה היה לי". */
+    data class Day(val date: LocalDate, val part: DayPart? = null, val pastTense: Boolean = false) : Question
+    /** "מה יש לי השבוע / בשבוע הבא / החודש?" — both dates inclusive. */
+    data class Range(val from: LocalDate, val to: LocalDate, val label: String) : Question
+    /** "מתי התור לרופא?" */
+    data class Find(val keywords: List<String>) : Question
+    /** "מה התזכורות שלי?" — the reminders he added by voice. */
+    data object Reminders : Question
     /** "מה הדבר הבא?" */
     data object Next : Question
     /** "מה השעה?" */
@@ -18,6 +38,16 @@ sealed interface Question {
 object QuestionParser {
 
     private val NEXT_WORDS = setOf("הבא", "הבאה", "הקרוב", "הקרובה", "בהמשך", "עכשיו")
+    private val REMINDER_WORDS = setOf("תזכורות", "התזכורות", "תזכורת", "והתזכורות")
+    private val PAST_WORDS = setOf("היה", "היו", "הייתה")
+
+    /** Words that don't help find an event in "מתי ...". */
+    private val FIND_STOPWORDS = setOf(
+        "מתי", "יש", "לי", "את", "של", "שלי", "זה", "הוא", "היא", "אני", "צריך", "צריכה", "ללכת",
+        "עם", "כבר", "עוד", "יהיה", "יהיו", "תהיה", "הבא", "הבאה", "הקרוב", "הקרובה", "ה", "ב", "ל",
+        "הדבר", "דבר", // "מתי הדבר הבא" is "what's next", not a search
+    )
+
     /** Tries each recognizer alternative; the first one understood wins. */
     fun parse(alternatives: List<String>, today: LocalDate): Question =
         alternatives.asSequence().map { parse(it, today) }.firstOrNull { it != Question.Unknown } ?: Question.Unknown
@@ -26,15 +56,81 @@ object QuestionParser {
         val w = HebrewTimeParser.tokenize(text)
         if (w.isEmpty()) return Question.Unknown
         fun has(word: String) = word in w
+        fun hasAny(vararg words: String) = words.any { it in w }
+        val past = w.any { it in PAST_WORDS }
+        val part = partOfDay(w)
 
-        // Order matters: "איזה יום היום" contains "היום" but asks for the date, and
-        // "ביום שישי הבא" names a day even though it contains "הבא".
-        if (has("השעה") || (has("שעה") && (has("מה") || has("כמה")))) return Question.Time
-        if (has("תאריך") || has("התאריך") || (has("איזה") && has("יום"))) return Question.Date
+        // Order matters: "איזה יום היום" contains "היום" but asks for the date, "ביום שישי הבא"
+        // names a day even though it contains "הבא", and "ב-5 בחודש הבא" is a day, not a month.
+        if (has("השעה") || (has("שעה") && hasAny("מה", "כמה"))) return Question.Time
+        if (hasAny("תאריך", "התאריך") || (has("איזה") && has("יום"))) return Question.Date
+
+        if (has("מתי")) {
+            val keywords = w.filter { it !in FIND_STOPWORDS && it.length >= 2 }
+            if (keywords.isNotEmpty()) return Question.Find(keywords)
+        }
+        if (w.any { it in REMINDER_WORDS }) return Question.Reminders
+
+        if (has("אתמול")) return Question.Day(today.minusDays(1), part, pastTense = true)
+        if (has("שלשום")) return Question.Day(today.minusDays(2), part, pastTense = true)
+
         // Any day the reminder parser understands: מחר, ביום שישי, בעוד יומיים, ב-21/11, …
-        HebrewTimeParser.dateIn(text, today)?.let { return Question.Day(it) }
+        HebrewTimeParser.dateIn(text, today)?.let { date ->
+            val d = when {
+                !past -> date
+                // "מה היה לי ביום שני" means last Monday, not the coming one.
+                date.isAfter(today) && date <= today.plusDays(7) -> date.minusWeeks(1)
+                // "מה היה לי ב-15/11": the reminder parser moved a past date to next year; undo.
+                date.year > today.year && date.minusYears(1) <= today -> date.minusYears(1)
+                else -> date
+            }
+            return Question.Day(d, part, pastTense = past)
+        }
+
+        range(w, today)?.let { return it }
+        if (part != null) return Question.Day(today, part) // "מה יש לי בערב"
         if (w.any { it in NEXT_WORDS }) return Question.Next
-        if (has("יש") && has("לי")) return Question.Day(today) // "מה יש לי?" means today
+        if ((has("יש") && has("לי")) || has("משהו") || past) return Question.Day(today, pastTense = past) // "מה יש לי?"
         return Question.Unknown
+    }
+
+    private fun range(w: List<String>, today: LocalDate): Question.Range? {
+        fun followedByNext(i: Int) = w.getOrNull(i + 1) in setOf("הבא", "הבאה")
+        val weekIdx = w.indexOfFirst { it in setOf("השבוע", "בשבוע", "שבוע") }
+        val monthIdx = w.indexOfFirst { it in setOf("החודש", "בחודש", "חודש") }
+        val saturday = today.plusDays(((DayOfWeek.SATURDAY.value % 7) - (today.dayOfWeek.value % 7)).toLong().let { if (it < 0) it + 7 else it })
+
+        return when {
+            (w.any { it in setOf("סוף", "בסוף", "לסוף") } && weekIdx >= 0) || w.any { it in setOf("סופש", "בסופש", "הסופש") } -> {
+                val friday = if (today.dayOfWeek == DayOfWeek.SATURDAY) today else saturday.minusDays(1)
+                Question.Range(maxOf(friday, today), saturday, "בסוף השבוע")
+            }
+            weekIdx >= 0 && followedByNext(weekIdx) ->
+                Question.Range(saturday.plusDays(1), saturday.plusDays(7), "בשבוע הבא")
+            weekIdx >= 0 && w[weekIdx] != "שבוע" -> Question.Range(today, saturday, "השבוע")
+            monthIdx >= 0 && followedByNext(monthIdx) -> {
+                val first = today.plusMonths(1).withDayOfMonth(1)
+                Question.Range(first, first.plusMonths(1).minusDays(1), "בחודש הבא")
+            }
+            monthIdx >= 0 && w[monthIdx] != "חודש" ->
+                Question.Range(today, today.withDayOfMonth(today.lengthOfMonth()), "החודש")
+            w.any { it in setOf("הקרובים", "הקרובות") } -> Question.Range(today, today.plusDays(6), "בימים הקרובים")
+            else -> null
+        }
+    }
+
+    private fun partOfDay(w: List<String>): DayPart? {
+        w.forEachIndexed { i, word ->
+            val prev = w.getOrNull(i - 1)
+            when (word) {
+                "בבוקר", "בוקר" -> return DayPart.MORNING
+                "הצהריים", "הצהרים" -> return if (prev == "אחר" || prev == "אחרי") DayPart.AFTERNOON else DayPart.NOON
+                "בצהריים", "בצהרים", "צהריים" -> return DayPart.NOON
+                "אחהצ" -> return DayPart.AFTERNOON
+                "הערב", "בערב", "ערב" -> return DayPart.EVENING
+                "הלילה", "בלילה", "לילה" -> return DayPart.NIGHT
+            }
+        }
+        return null
     }
 }

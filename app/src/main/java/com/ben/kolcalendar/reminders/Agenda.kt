@@ -25,13 +25,26 @@ class Agenda(
         val zone = zone
         val today = Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
         return when (question) {
-            is Question.Day ->
-                if (question.date == today) Answers.today(itemsForDay(today), now, zone)
-                else Answers.day(
-                    HebrewTimeParser.dayPhrase(question.date, today),
-                    DaySummary.itemsOn(itemsForDay(question.date), question.date, zone),
-                    zone,
-                )
+            is Question.Day -> {
+                val d = question.date
+                when {
+                    question.pastTense || d.isBefore(today) ->
+                        Answers.pastDay(d, itemsForDay(d, includeFinishedMemos = true), now, zone)
+                    question.part != null -> Answers.dayPart(d, question.part, itemsForDay(d), now, zone)
+                    d == today -> Answers.today(itemsForDay(today), now, zone)
+                    else -> Answers.day(HebrewTimeParser.dayPhrase(d, today), DaySummary.itemsOn(itemsForDay(d), d, zone), zone)
+                }
+            }
+            is Question.Range -> Answers.range(
+                question.label, question.from, question.to,
+                itemsBetween(startOf(question.from.minusDays(1)), startOf(question.to.plusDays(2))),
+                now, zone,
+            )
+            is Question.Find -> Answers.find(question.keywords, itemsBetween(now - DAY_MILLIS, now + FIND_HORIZON_MILLIS), now, zone)
+            Question.Reminders -> Answers.reminders(
+                itemsBetween(now, now + REMINDERS_HORIZON_MILLIS).filter { it.isMemoItem },
+                now, zone,
+            )
             Question.Next -> Answers.next(itemsBetween(now, now + NEXT_HORIZON_MILLIS), now, zone)
             Question.Time -> Answers.time(LocalDateTime.ofInstant(Instant.ofEpochMilli(now), zone))
             Question.Date -> Answers.date(today)
@@ -46,24 +59,35 @@ class Agenda(
         return Answers.morning(itemsForDay(today), now, zone)
     }
 
-    private suspend fun itemsForDay(day: LocalDate): List<AgendaItem> {
+    private suspend fun itemsForDay(day: LocalDate, includeFinishedMemos: Boolean = false): List<AgendaItem> =
         // Widen by a day each side: all-day calendar instances are stored in UTC.
-        val from = day.minusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
-        val to = day.plusDays(2).atStartOfDay(zone).toInstant().toEpochMilli()
-        return itemsBetween(from, to)
-    }
+        itemsBetween(startOf(day.minusDays(1)), startOf(day.plusDays(2)), includeFinishedMemos)
 
-    private suspend fun itemsBetween(from: Long, to: Long): List<AgendaItem> {
+    private fun startOf(day: LocalDate) = day.atStartOfDay(zone).toInstant().toEpochMilli()
+
+    /**
+     * @param includeFinishedMemos also memos that already rang (for "מה היה לי אתמול");
+     *   otherwise only those still to come.
+     */
+    private suspend fun itemsBetween(from: Long, to: Long, includeFinishedMemos: Boolean = false): List<AgendaItem> {
         val events = calendarSync.eventsBetween(from, to)
         if (events == null) Log.w(TAG, "calendar unreadable; answering from memos only")
-        val memoItems = memos.pending()
+        val memoItems = (if (includeFinishedMemos) memos.all() else memos.pending())
             .filter { it.triggerAtMillis in from until to }
-            .map { AgendaItem(it.text ?: DaySummary.MEMO_TITLE, it.triggerAtMillis, it.triggerAtMillis + 1, audioPath = it.audioPath) }
+            .map {
+                AgendaItem(
+                    it.text ?: DaySummary.MEMO_TITLE, it.triggerAtMillis, it.triggerAtMillis + 1,
+                    audioPath = it.audioPath, isMemoItem = true,
+                )
+            }
         return events.orEmpty().map { it.toAgendaItem() } + memoItems
     }
 
     private companion object {
         const val TAG = "Agenda"
-        const val NEXT_HORIZON_MILLIS = 8L * 24 * 60 * 60_000L
+        const val DAY_MILLIS = 24L * 60 * 60_000L
+        const val NEXT_HORIZON_MILLIS = 8 * DAY_MILLIS
+        const val FIND_HORIZON_MILLIS = 62 * DAY_MILLIS
+        const val REMINDERS_HORIZON_MILLIS = 400 * DAY_MILLIS
     }
 }

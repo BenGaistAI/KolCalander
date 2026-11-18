@@ -493,6 +493,9 @@ object HebrewTimeParser {
         DayOfWeek.SATURDAY to "בשבת",
     )
 
+    /** "ביום שישי" / "בשבת". */
+    fun weekdayPhrase(date: LocalDate): String = WEEKDAY_NAMES.getValue(date.dayOfWeek)
+
     /**
      * "היום", "מחר", "מחרתיים" for the next two days; from 3 days on, the weekday AND the date in
      * words, so there's no doubt: "בשבת, עשרים ואחד בנובמבר". Someone who said "ב-21 לנובמבר"

@@ -18,9 +18,9 @@ data class AgendaItem(
     val endMillis: Long,
     val allDay: Boolean = false,
     val audioPath: String? = null,
-) {
-    val isMemo: Boolean get() = audioPath != null
-}
+    /** One of his own voice reminders (text or recording), not a calendar event. */
+    val isMemoItem: Boolean = audioPath != null,
+)
 
 fun CalendarEvent.toAgendaItem() = AgendaItem(title, beginMillis, endMillis, allDay)
 
