@@ -8,6 +8,7 @@ import android.provider.CalendarContract
 import android.util.Log
 import com.ben.kolcalendar.data.calendar.CalendarEvent
 import com.ben.kolcalendar.data.calendar.CalendarRepository
+import com.ben.kolcalendar.data.db.SilencedEventDao
 import com.ben.kolcalendar.data.settings.SettingsRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -29,6 +30,7 @@ class CalendarSync(
     private val calendar: CalendarRepository,
     private val settings: SettingsRepository,
     private val reminders: ReminderRepository,
+    private val silenced: SilencedEventDao,
     private val clock: () -> Long = System::currentTimeMillis,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -57,7 +59,9 @@ class CalendarSync(
 
         if (calendar.hasPermission()) {
             registerObserver()
-            val events = s.calendarId?.let { readEvents(it, now - DAY_MILLIS, now + PLAN_AHEAD_MILLIS) }
+            silenced.deleteBefore(now - 2 * DAY_MILLIS)
+            // Events he asked not to be reminded about are left out, so their alarms are cancelled.
+            val events = s.calendarId?.let { readEvents(it, now - DAY_MILLIS, now + PLAN_AHEAD_MILLIS) }?.let { withoutSilenced(it) }
             // null = the read failed: keep the existing alarms rather than wiping them.
             if (events != null || s.calendarId == null) {
                 val plans = ReminderPlanner.planEventAlarms(events.orEmpty(), s.eventOffsetsMinutes, now)
@@ -75,6 +79,12 @@ class CalendarSync(
             emptyList()
         }
         reminders.sync(AlarmKind.MORNING, morning)
+    }
+
+    /** Drops occurrences he silenced ("לא להזכיר לי יותר"). */
+    suspend fun withoutSilenced(events: List<CalendarEvent>): List<CalendarEvent> {
+        val muted = silenced.getAll().map { it.eventId to it.beginMillis }.toSet()
+        return if (muted.isEmpty()) events else events.filter { (it.eventId to it.beginMillis) !in muted }
     }
 
     /**

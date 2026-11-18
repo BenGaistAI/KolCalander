@@ -1,6 +1,8 @@
 package com.ben.kolcalendar.reminders
 
 import android.util.Log
+import com.ben.kolcalendar.data.db.SilencedEventDao
+import com.ben.kolcalendar.data.db.SilencedEventEntity
 import com.ben.kolcalendar.data.memo.MemoRepository
 import com.ben.kolcalendar.voice.HebrewTimeParser
 import com.ben.kolcalendar.voice.Question
@@ -16,6 +18,7 @@ import java.time.ZoneId
 class Agenda(
     private val calendarSync: CalendarSync,
     private val memos: MemoRepository,
+    private val silenced: SilencedEventDao,
     private val clock: () -> Long = System::currentTimeMillis,
 ) {
     private val zone: ZoneId get() = ZoneId.systemDefault()
@@ -48,8 +51,27 @@ class Agenda(
             Question.Next -> Answers.next(itemsBetween(now, now + NEXT_HORIZON_MILLIS), now, zone)
             Question.Time -> Answers.time(LocalDateTime.ofInstant(Instant.ofEpochMilli(now), zone))
             Question.Date -> Answers.date(today)
-            Question.Unknown -> emptyList()
+            // Edits are a conversation (which one? yes/no), handled by MainViewModel.
+            is Question.Edit, Question.Unknown -> emptyList()
         }
+    }
+
+    /**
+     * What he may delete or move: his memos (up to a year ahead) and calendar events in the
+     * next two months (which can only be silenced).
+     */
+    suspend fun editableItems(): List<AgendaItem> {
+        val now = clock()
+        val events = itemsBetween(now - DAY_MILLIS, now + FIND_HORIZON_MILLIS).filter { !it.isMemoItem }
+        val memoItems = itemsBetween(now, now + REMINDERS_HORIZON_MILLIS).filter { it.isMemoItem }
+        return events + memoItems
+    }
+
+    /** "לא להזכיר לי יותר" on a calendar event: only his phone ignores it; the calendar is untouched. */
+    suspend fun silence(item: AgendaItem) {
+        val eventId = item.eventId ?: return
+        silenced.insert(SilencedEventEntity(eventId, item.beginMillis, item.title, clock()))
+        calendarSync.requestSync() // cancels its alarms
     }
 
     /** Built at the moment the summary rings, so last-minute changes are included. */
@@ -70,14 +92,14 @@ class Agenda(
      *   otherwise only those still to come.
      */
     private suspend fun itemsBetween(from: Long, to: Long, includeFinishedMemos: Boolean = false): List<AgendaItem> {
-        val events = calendarSync.eventsBetween(from, to)
+        val events = calendarSync.eventsBetween(from, to)?.let { calendarSync.withoutSilenced(it) }
         if (events == null) Log.w(TAG, "calendar unreadable; answering from memos only")
         val memoItems = (if (includeFinishedMemos) memos.all() else memos.pending())
             .filter { it.triggerAtMillis in from until to }
             .map {
                 AgendaItem(
                     it.text ?: DaySummary.MEMO_TITLE, it.triggerAtMillis, it.triggerAtMillis + 1,
-                    audioPath = it.audioPath, isMemoItem = true,
+                    audioPath = it.audioPath, isMemoItem = true, memoId = it.id,
                 )
             }
         return events.orEmpty().map { it.toAgendaItem() } + memoItems

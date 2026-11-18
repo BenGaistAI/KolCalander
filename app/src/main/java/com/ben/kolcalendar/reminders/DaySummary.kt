@@ -20,9 +20,13 @@ data class AgendaItem(
     val audioPath: String? = null,
     /** One of his own voice reminders (text or recording), not a calendar event. */
     val isMemoItem: Boolean = audioPath != null,
+    /** Set for his memos, so they can be deleted or moved. */
+    val memoId: Long? = null,
+    /** Set for calendar events, so they can be silenced. */
+    val eventId: Long? = null,
 )
 
-fun CalendarEvent.toAgendaItem() = AgendaItem(title, beginMillis, endMillis, allDay)
+fun CalendarEvent.toAgendaItem() = AgendaItem(title, beginMillis, endMillis, allDay, eventId = eventId)
 
 /**
  * Pure logic: turns a day's agenda into spoken Hebrew. Used by the morning summary and

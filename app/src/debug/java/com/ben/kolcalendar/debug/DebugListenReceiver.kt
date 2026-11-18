@@ -11,6 +11,8 @@ import kotlinx.coroutines.launch
 import android.media.AudioAttributes
 import com.ben.kolcalendar.voice.AudioPlayer
 import com.ben.kolcalendar.voice.QuestionParser
+import com.ben.kolcalendar.voice.Question
+import com.ben.kolcalendar.reminders.ReminderEdits
 import java.time.LocalDate
 
 /**
@@ -35,6 +37,14 @@ class DebugListenReceiver : BroadcastReceiver() {
                 if (question != null) {
                     // Typed question → same parsing and answering as the "שאל" button.
                     val q = QuestionParser.parse(question, LocalDate.now())
+                    if (q is Question.Edit) {
+                        // Dry run: which reminders would be offered. Nothing is changed.
+                        val now = System.currentTimeMillis()
+                        val zone = java.time.ZoneId.systemDefault()
+                        val offered = ReminderEdits.candidates(container.agenda.editableItems(), q.keywords, q.date, q.part, now, zone)
+                        Log.i("DebugListen", "edit '$question' -> $q -> offers ${offered.map { ReminderEdits.describe(it, now, zone) + if (it.isMemoItem) " [memo]" else " [calendar]" }}")
+                        return@launch
+                    }
                     val parts = container.agenda.answer(q)
                     Log.i("DebugListen", "ask '$question' -> $q -> $parts")
                     AudioPlayer.playSequence(parts, container.speaker, AudioAttributes.USAGE_ASSISTANT)

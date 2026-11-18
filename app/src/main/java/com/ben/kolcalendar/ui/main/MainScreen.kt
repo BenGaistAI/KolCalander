@@ -10,6 +10,16 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.sp
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -37,6 +47,13 @@ fun MainScreen(
         val talkBackOn = context.getSystemService<AccessibilityManager>()?.isTouchExplorationEnabled == true
         viewModel.onScreenShown(talkBackOn)
         onPauseOrDispose { }
+    }
+
+    val confirmPrompt by viewModel.confirmPrompt.collectAsStateWithLifecycle()
+    confirmPrompt?.let { prompt ->
+        // A yes/no question is open (e.g. "למחוק את: בדיקת דם…?"): the two big buttons become כן / לא.
+        ConfirmLayout(prompt, onYes = viewModel::onYesPressed, onNo = viewModel::onNoPressed)
+        return
     }
 
     Column(
@@ -80,5 +97,46 @@ fun MainScreen(
                 },
             )
         }
+    }
+}
+
+/** The question in big text, then two huge buttons: כן (yellow, ✓) and לא (white, ✕). */
+@Composable
+private fun ConfirmLayout(prompt: String, onYes: () -> Unit, onNo: () -> Unit) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(KolColors.Black)
+            .padding(16.dp),
+    ) {
+        BasicText(
+            text = prompt,
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(0.7f)
+                .semantics { liveRegion = LiveRegionMode.Polite },
+            style = TextStyle(
+                color = KolColors.Yellow,
+                fontFamily = FontFamily.SansSerif,
+                fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Center,
+            ),
+            autoSize = TextAutoSize.StepBased(minFontSize = 32.sp, maxFontSize = 48.sp),
+        )
+        BigButton(
+            label = stringResource(R.string.btn_yes),
+            description = stringResource(R.string.btn_yes_answer_description, prompt),
+            icon = painterResource(R.drawable.ic_check),
+            onClick = onYes,
+            modifier = Modifier.weight(1f),
+        )
+        Spacer(Modifier.height(20.dp))
+        BigButton(
+            label = stringResource(R.string.btn_no),
+            icon = painterResource(R.drawable.ic_close),
+            onClick = onNo,
+            modifier = Modifier.weight(1f),
+            containerColor = KolColors.White,
+        )
     }
 }

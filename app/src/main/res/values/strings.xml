@@ -1,6 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">יומן</string>
+    <string name="app_name">KolCalendar</string>
+    <!-- Shown on the big widget tile: Hebrew, because that is what he can read. -->
+    <string name="widget_title">יומן</string>
+
+    <!-- Home-screen widget -->
+    <string name="widget_picker_label">KolCalendar – כפתור גדול</string>
+    <string name="widget_picker_description">כפתור גדול שפותח את האפליקציה</string>
+    <string name="widget_description_spoken">יומן. לחץ כדי לפתוח</string>
 
     <!-- Main screen (grandfather) -->
     <string name="btn_ask">שאל</string>
@@ -13,6 +20,23 @@
     <string name="say_ask_not_heard">לא שמעתי. מה תרצה לדעת?</string>
     <string name="say_ask_error">משהו השתבש. נסה שוב. מה תרצה לדעת?</string>
     <string name="say_ask_give_up">אפשר ללחוץ שוב על הכפתור שאל ולנסות שוב.</string>
+    <!-- Deleting / moving reminders by voice -->
+    <string name="say_edit_not_found">לא מצאתי תזכורת כזאת.</string>
+    <string name="say_edit_found_several">מצאתי %1$d אפשרויות. אשאל על כל אחת.</string>
+    <string name="say_edit_delete_q">למחוק את: %1$s?</string>
+    <string name="say_edit_move_q">להעביר את: %1$s?</string>
+    <string name="say_edit_move_to_q">להעביר את: %1$s? הזמן החדש: %2$s.</string>
+    <string name="say_edit_silence_q">את %1$s המשפחה הכניסה ליומן. לא להזכיר לך על זה יותר?</string>
+    <string name="say_edit_cannot_move">את %1$s המשפחה הכניסה ליומן, ולכן אני לא יכול להזיז את זה. אפשר לבקש מהמשפחה.</string>
+    <string name="say_edit_deleted">מחקתי את התזכורת.</string>
+    <string name="say_edit_silenced">בסדר. לא אזכיר לך יותר על זה.</string>
+    <string name="say_edit_nothing_changed">בסדר, לא שיניתי כלום.</string>
+    <string name="say_edit_ask_new_time">למתי להעביר?</string>
+    <string name="say_edit_new_time_q">הזמן החדש: %1$s. נכון?</string>
+    <string name="say_edit_moved">העברתי. אזכיר לך %1$s: %2$s.</string>
+    <string name="say_when_in_past_short">השעה הזאת כבר עברה.</string>
+    <string name="say_memo_alarm_recording">זאת הייתה התזכורת שהקלטת</string>
+    <string name="btn_yes_answer_description">כן. %1$s</string>
     <string name="say_calendar_error">לא הצלחתי לבדוק את היומן כרגע. נסה שוב מאוחר יותר.</string>
     <string name="say_no_internet_short">נראה שאין חיבור לאינטרנט, ולכן אני לא מצליח להבין דיבור כרגע. נסה שוב מאוחר יותר.</string>
 
@@ -134,6 +158,9 @@
     <string name="memos_title">תזכורות שהוא הוסיף בקול</string>
     <string name="memos_recording">(הקלטה קולית)</string>
     <string name="memos_none">אין תזכורות מוקלטות קרובות.</string>
+    <string name="silenced_title">אירועים שהוא ביקש לא להזכיר</string>
+    <string name="silenced_explain">האירועים נשארים ביומן המשותף; רק הטלפון שלו לא מזכיר עליהם.</string>
+    <string name="silenced_restore">החזר תזכורות</string>
     <string name="memos_play">השמע</string>
     <string name="memos_delete">מחק</string>
     <string name="memos_delete_confirm">לחצו שוב למחיקה</string>
@@ -163,8 +190,8 @@
     <string name="setup_tts_title">קול בעברית</string>
     <string name="setup_tts_text">בהגדרות מנוע הדיבור בחרו "Speech Services by Google", ואז "התקנת נתוני קול" ← עברית.</string>
     <string name="setup_oem_title">הגדרות סוללה של היצרן</string>
-    <string name="setup_oem_samsung">סמסונג: הגדרות ← טיפול בסוללה ובמכשיר ← סוללה ← הגבלות שימוש ברקע. ודאו ש"יומן" לא מופיע ב"אפליקציות במצב שינה" או "אפליקציות בשינה עמוקה", והוסיפו אותו ל"אפליקציות שאף פעם לא במצב שינה". בנוסף, בפרטי האפליקציה (כפתור "תקן") ← סוללה ← "ללא הגבלה".</string>
+    <string name="setup_oem_samsung">סמסונג: הגדרות ← טיפול בסוללה ובמכשיר ← סוללה ← הגבלות שימוש ברקע. ודאו ש"KolCalendar" לא מופיע ב"אפליקציות במצב שינה" או "אפליקציות בשינה עמוקה", והוסיפו אותו ל"אפליקציות שאף פעם לא במצב שינה". בנוסף, בפרטי האפליקציה (כפתור "תקן") ← סוללה ← "ללא הגבלה".</string>
     <string name="setup_oem_xiaomi">שיאומי: בפרטי האפליקציה (כפתור "תקן") הפעילו "הפעלה אוטומטית", ובחיסכון בסוללה בחרו "ללא הגבלות". מומלץ גם לנעול את האפליקציה במסך האפליקציות האחרונות.</string>
-    <string name="setup_oem_huawei">וואווי/הונור: הגדרות ← סוללה ← הפעלת אפליקציות ← "יומן" ← ניהול ידני, והפעילו את שלושת המתגים.</string>
+    <string name="setup_oem_huawei">וואווי/הונור: הגדרות ← סוללה ← הפעלת אפליקציות ← "KolCalendar" ← ניהול ידני, והפעילו את שלושת המתגים.</string>
     <string name="setup_oem_generic">בפרטי האפליקציה (כפתור "תקן") ← סוללה, בחרו "ללא הגבלה" אם האפשרות קיימת.</string>
 </resources>

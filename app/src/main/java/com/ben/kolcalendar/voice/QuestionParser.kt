@@ -16,6 +16,8 @@ enum class DayPart(val word: String) {
     }
 }
 
+enum class EditAction { DELETE, MOVE }
+
 /** What he asked after pressing "שאל". Pure Kotlin, unit-tested. */
 sealed interface Question {
     /** "מה יש לי היום / מחר / ביום שישי / ב-21/11 / הערב?"; a past date means "מה היה לי". */
@@ -26,6 +28,17 @@ sealed interface Question {
     data class Find(val keywords: List<String>) : Question
     /** "מה התזכורות שלי?" — the reminders he added by voice. */
     data object Reminders : Question
+    /**
+     * "תמחק את בדיקת הדם" / "תזיז את בדיקת הדם למחר בשמונה".
+     * @param newTimeText for a move, the new time as he said it (parsed later, with the clock).
+     */
+    data class Edit(
+        val action: EditAction,
+        val keywords: List<String>,
+        val date: LocalDate?,
+        val part: DayPart?,
+        val newTimeText: String? = null,
+    ) : Question
     /** "מה הדבר הבא?" */
     data object Next : Question
     /** "מה השעה?" */
@@ -62,6 +75,7 @@ object QuestionParser {
 
         // Order matters: "איזה יום היום" contains "היום" but asks for the date, "ביום שישי הבא"
         // names a day even though it contains "הבא", and "ב-5 בחודש הבא" is a day, not a month.
+        edit(w, today)?.let { return it }
         if (has("השעה") || (has("שעה") && hasAny("מה", "כמה"))) return Question.Time
         if (hasAny("תאריך", "התאריך") || (has("איזה") && has("יום"))) return Question.Date
 
@@ -92,6 +106,67 @@ object QuestionParser {
         if (w.any { it in NEXT_WORDS }) return Question.Next
         if ((has("יש") && has("לי")) || has("משהו") || past) return Question.Day(today, pastTense = past) // "מה יש לי?"
         return Question.Unknown
+    }
+
+    private val DELETE_VERBS = setOf(
+        "תמחק", "תמחקי", "למחוק", "מחק", "מחקי", "תבטל", "תבטלי", "לבטל", "בטל", "בטלי",
+        "תוריד", "תורידי", "להוריד", "תסיר", "תסירי", "להסיר",
+    )
+    private val MOVE_VERBS = setOf(
+        "תזיז", "תזיזי", "להזיז", "הזז", "תעביר", "תעבירי", "להעביר", "העבר",
+        "תשנה", "תשני", "לשנות", "תדחה", "תדחי", "לדחות", // not "שנה": it also means "year"
+    )
+
+    /** Words that say *which* reminder but aren't part of its title. */
+    private val TARGET_STOPWORDS = FIND_STOPWORDS + setOf(
+        "את", "על", "אותה", "אותו", "התזכורת", "תזכורת", "התזכורות", "תזכורות", "מהיומן", "מהתזכורות",
+        "היום", "מחר", "מחרתיים", "יום", "ביום", "שבת", "בשבת", "ראשון", "שני", "שלישי", "רביעי", "חמישי", "שישי",
+        "הערב", "בערב", "בבוקר", "בוקר", "בצהריים", "הצהריים", "אחרי", "אחר", "בלילה", "הלילה", "יותר", "תזכיר", "תזכירי", "אל",
+    )
+
+    /** "תמחק / תבטל / אל תזכיר לי על ..." and "תזיז / תעביר / תשנה ... [לזמן חדש]". */
+    private fun edit(w: List<String>, today: LocalDate): Question.Edit? {
+        val dontRemind = w.indices.firstOrNull { w[it] == "אל" && w.getOrNull(it + 1) in setOf("תזכיר", "תזכירי") }
+        val verbIdx = dontRemind ?: w.indexOfFirst { it in DELETE_VERBS || it in MOVE_VERBS }.takeIf { it >= 0 } ?: return null
+        val action = if (dontRemind == null && w[verbIdx] in MOVE_VERBS) EditAction.MOVE else EditAction.DELETE
+        var target = w.drop(verbIdx + 1)
+        var newTime: String? = null
+
+        if (action == EditAction.MOVE) {
+            // The new time is the tail that parses as a time: "...בדיקת הדם | למחר בשמונה".
+            // Take the leftmost such tail that still leaves words to identify the reminder.
+            for (k in target.indices) {
+                val tok = target[k]
+                if (!(tok.length > 1 && tok[0] in "לב") && tok != "בעוד" && tok != "עוד") continue
+                val before = target.take(k)
+                if (keywordsOf(before).isEmpty() && HebrewTimeParser.dateIn(before.joinToString(" "), today) == null) continue
+                val tail = (listOf(destination(tok)) + target.drop(k + 1)).joinToString(" ")
+                val probe = HebrewTimeParser.parse(tail, today.atTime(12, 0))
+                if (probe !is HebrewTimeParser.Result.NotUnderstood) {
+                    newTime = tail
+                    target = before
+                    break
+                }
+            }
+        }
+        val targetText = target.joinToString(" ")
+        return Question.Edit(
+            action = action,
+            keywords = keywordsOf(target),
+            date = HebrewTimeParser.dateIn(targetText, today),
+            part = partOfDay(target),
+            newTimeText = newTime,
+        )
+    }
+
+    private fun keywordsOf(words: List<String>) =
+        words.filter { it !in TARGET_STOPWORDS && it.length >= 2 && it.toIntOrNull() == null && !it.contains('/') }
+
+    /** "למחר" → "מחר", "ליום" → "ביום", "לשמונה" → "בשמונה". */
+    private fun destination(tok: String): String {
+        if (!tok.startsWith("ל")) return tok
+        val rest = tok.drop(1)
+        return if (rest in setOf("מחר", "מחרתיים", "היום")) rest else "ב$rest"
     }
 
     private fun range(w: List<String>, today: LocalDate): Question.Range? {

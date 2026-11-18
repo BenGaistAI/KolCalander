@@ -8,6 +8,7 @@ import com.ben.kolcalendar.R
 import com.ben.kolcalendar.data.calendar.CalendarEvent
 import com.ben.kolcalendar.data.calendar.CalendarInfo
 import com.ben.kolcalendar.data.db.MemoEntity
+import com.ben.kolcalendar.data.db.SilencedEventEntity
 import com.ben.kolcalendar.voice.AudioPlayer
 import android.media.AudioAttributes
 import com.ben.kolcalendar.data.settings.AppSettings
@@ -105,6 +106,19 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
 
     fun deleteMemo(memo: MemoEntity) {
         viewModelScope.launch { container.memos.delete(memo.id) }
+    }
+
+    // --- Calendar events he silenced by voice ---
+
+    val silenced: StateFlow<List<SilencedEventEntity>> = container.database.silencedEventDao().observeAll()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    /** Family undo: remind him about this event again. */
+    fun unsilence(event: SilencedEventEntity) {
+        viewModelScope.launch {
+            container.database.silencedEventDao().delete(event.eventId, event.beginMillis)
+            container.calendarSync.requestSync()
+        }
     }
 
     fun testVoice() = speaker.speak(getApplication<Application>().getString(R.string.say_voice_test))

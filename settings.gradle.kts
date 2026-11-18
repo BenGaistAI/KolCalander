@@ -22,6 +22,6 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "KolCalander"
+rootProject.name = "KolCalendar"
 include(":app")
  

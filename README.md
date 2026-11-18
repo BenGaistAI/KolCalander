@@ -1,4 +1,4 @@
-# יומן (KolCalendar)
+# KolCalendar (יומן)
 
 A voice-first Hebrew calendar and reminder app for an elderly, almost-blind user.
 The app comes to him: spoken reminders at the right time, a spoken morning summary, and answers

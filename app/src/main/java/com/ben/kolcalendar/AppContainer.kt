@@ -47,7 +47,7 @@ class AppContainer(context: Context) {
 
     val calendarRepository = CalendarRepository(appContext)
     val calendarSync: CalendarSync by lazy {
-        CalendarSync(appContext, calendarRepository, settings, reminders)
+        CalendarSync(appContext, calendarRepository, settings, reminders, database.silencedEventDao())
     }
 
     val memos: MemoRepository by lazy {
@@ -55,7 +55,7 @@ class AppContainer(context: Context) {
     }
 
     /** Calendar events + his memos: answers questions and builds the morning summary. */
-    val agenda: Agenda by lazy { Agenda(calendarSync, memos) }
+    val agenda: Agenda by lazy { Agenda(calendarSync, memos, database.silencedEventDao()) }
 
     /** He confirmed (tap, voice, or notification button): silence everything that's ringing. */
     suspend fun confirmRinging(context: Context) {

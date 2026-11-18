@@ -27,6 +27,9 @@ interface MemoDao {
     @Query("UPDATE memos SET done = 1 WHERE id = :id")
     suspend fun markDone(id: Long)
 
+    @Query("UPDATE memos SET triggerAtMillis = :triggerAtMillis, spokenWhen = :spokenWhen, done = 0 WHERE id = :id")
+    suspend fun reschedule(id: Long, triggerAtMillis: Long, spokenWhen: String)
+
     @Query("DELETE FROM memos WHERE id = :id")
     suspend fun delete(id: Long)
 }

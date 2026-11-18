@@ -60,6 +60,26 @@ fun MemosSettingsSection(viewModel: SettingsViewModel) {
                 }
             }
         }
+
+        // Calendar events he asked not to be reminded about ("אל תזכיר לי על ...").
+        val silenced by viewModel.silenced.collectAsStateWithLifecycle()
+        if (silenced.isNotEmpty()) {
+            SectionTitle(stringResource(R.string.silenced_title))
+            Text(stringResource(R.string.silenced_explain))
+            silenced.forEach { event ->
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .border(2.dp, KolColors.Yellow, RoundedCornerShape(12.dp))
+                        .padding(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    val time = Instant.ofEpochMilli(event.beginMillis).atZone(ZoneId.systemDefault()).format(memoFormat)
+                    Text("$time — ${event.title}")
+                    OutlinedButton(onClick = { viewModel.unsilence(event) }) { Text(stringResource(R.string.silenced_restore)) }
+                }
+            }
+        }
     }
 }
 

@@ -28,7 +28,7 @@ that isn't ✓ and accept:
 |---|---|
 | גישה ליומן (Calendar) | Allow |
 | התראות (Notifications) | Allow. Also make sure the "תזכורות" channel is on. |
-| מסך מלא (Full-screen) | Turn on "התראות במסך מלא" for יומן (Android 14+ requires this by hand) |
+| מסך מלא (Full-screen) | Turn on "התראות במסך מלא" for KolCalendar (Android 14+ requires this by hand) |
 | שעונים מעוררים ותזכורות (Alarms) | Allow (usually already ✓) |
 | ללא הגבלת סוללה (Battery) | Allow |
 | מיקרופון (Microphone) | Allow → "While using the app" |
@@ -43,12 +43,12 @@ miss reminders.
 
 1. Settings → טיפול בסוללה ובמכשיר (Battery and device care) → סוללה (Battery) →
    הגבלות שימוש ברקע (Background usage limits):
-   - Make sure **יומן** is *not* in "אפליקציות במצב שינה" (Sleeping apps) or
+   - Make sure **KolCalendar** is *not* in "אפליקציות במצב שינה" (Sleeping apps) or
      "אפליקציות בשינה עמוקה" (Deep sleeping apps).
-   - Add **יומן** to **"אפליקציות שאף פעם לא במצב שינה"** (Never sleeping apps).
+   - Add **KolCalendar** to **"אפליקציות שאף פעם לא במצב שינה"** (Never sleeping apps).
    - Consider turning off "הכנס אפליקציות שאינן בשימוש למצב שינה" (Put unused apps to sleep).
-2. Settings → אפליקציות → יומן → סוללה (Battery) → **ללא הגבלה (Unrestricted)**.
-3. Settings → אפליקציות → יומן → **turn off "השהה פעילות אפליקציה אם לא בשימוש"**
+2. Settings → אפליקציות → KolCalendar → סוללה (Battery) → **ללא הגבלה (Unrestricted)**.
+3. Settings → אפליקציות → KolCalendar → **turn off "השהה פעילות אפליקציה אם לא בשימוש"**
    (Pause app activity if unused).
 4. Don't use "Force stop" on the app: Android then cancels all its alarms until it's opened again.
 
@@ -62,6 +62,13 @@ Open settings: **hold "הגדרות" (bottom corner of the main screen) for 3 se
 3. **סיכום בוקר:** default 8:00.
 4. **תזכורות:** repeats every 2 minutes, up to 5 times, until he confirms.
 5. **קוד גישה:** set a 4-8 digit PIN so he can't wander into settings by accident.
+
+## 4b. Big button on the home screen (widget)
+
+Long-press an empty spot on the home screen → **ווידג׳טים (Widgets)** → **KolCalendar** → drag
+**"KolCalendar – כפתור גדול"** onto the screen. Long-press it → drag the edges to make it as big as you like
+(half the screen works well). Tapping it opens the app. You can then remove the small app icon
+from the home screen so there is only one, obvious thing to press.
 
 ## 5. Test everything (on his phone)
 

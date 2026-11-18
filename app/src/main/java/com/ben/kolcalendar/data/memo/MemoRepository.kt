@@ -52,6 +52,22 @@ class MemoRepository(
 
     suspend fun markDone(id: Long) = dao.markDone(id)
 
+    /** He moved a reminder to a new time: update it and its alarm (same key, so it's replaced). */
+    suspend fun reschedule(id: Long, triggerAtMillis: Long, spokenWhen: String, alarmText: String) {
+        val memo = dao.getById(id) ?: return
+        dao.reschedule(id, triggerAtMillis, spokenWhen)
+        reminders.scheduleOne(
+            PlannedAlarm(
+                key = "memo:$id",
+                kind = AlarmKind.MEMO,
+                triggerAtMillis = triggerAtMillis,
+                spokenText = alarmText,
+                audioPath = memo.audioPath,
+                sourceId = id,
+            )
+        )
+    }
+
     /** Upcoming memos for the family's list in settings. */
     fun observeUpcoming(): Flow<List<MemoEntity>> = dao.observeAll().map { all -> all.filter { !it.done } }
 
