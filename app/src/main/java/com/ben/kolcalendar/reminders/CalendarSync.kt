@@ -63,6 +63,7 @@ class CalendarSync(
                 val plans = ReminderPlanner.planEventAlarms(events.orEmpty(), s.eventOffsetsMinutes, now)
                 reminders.sync(AlarmKind.EVENT, plans)
                 Log.i(TAG, "planned ${plans.size} event alarms from ${events?.size ?: 0} events")
+                stopRemindersOfRemovedEvents(events.orEmpty(), readFrom = now - DAY_MILLIS)
             }
         }
         // Without permission we leave existing event alarms alone; the setup screen flags it.
@@ -84,6 +85,16 @@ class CalendarSync(
         val calendarId = settings.current().calendarId ?: return emptyList()
         if (!calendar.hasPermission()) return null
         return readEvents(calendarId, from, to)
+    }
+
+    /** An appointment deleted or moved while its reminder is repeating: stop nagging about it. */
+    private suspend fun stopRemindersOfRemovedEvents(events: List<CalendarEvent>, readFrom: Long) {
+        val present = events.map { it.eventId to it.beginMillis }.toSet()
+        val orphans = AlarmDiff.orphanedRinging(reminders.storedOfKind(AlarmKind.EVENT), present, readFrom)
+        if (orphans.isEmpty()) return
+        Log.i(TAG, "stopping ${orphans.size} ringing reminder(s) of removed/moved events")
+        reminders.stopRinging(orphans)
+        if (!reminders.hasRinging()) AlarmService.stop(context)
     }
 
     private suspend fun readEvents(calendarId: Long, from: Long, to: Long): List<CalendarEvent>? =

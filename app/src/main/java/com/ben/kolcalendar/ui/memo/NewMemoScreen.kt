@@ -61,6 +61,7 @@ fun NewMemoScreen(onDone: () -> Unit) {
     ) {
         val (title, subtitle) = when (val s = step) {
             Step.Preparing -> stringResource(R.string.memo_title_preparing) to ""
+            Step.ReadyToRecord -> stringResource(R.string.memo_title_ready) to stringResource(R.string.memo_sub_ready)
             Step.Recording -> stringResource(R.string.memo_title_recording) to stringResource(R.string.memo_sub_recording)
             is Step.AskingWhen -> stringResource(R.string.memo_title_when) to
                 if (s.listening) stringResource(R.string.alarm_listening) else ""
@@ -74,6 +75,17 @@ fun NewMemoScreen(onDone: () -> Unit) {
             Step.Preparing -> {
                 // Nothing to stop yet; only cancel is offered while the instructions play.
                 Spacer(Modifier.weight(1.2f))
+                Spacer(Modifier.height(16.dp))
+                CancelButton(viewModel)
+            }
+            Step.ReadyToRecord -> {
+                BigButton(
+                    label = stringResource(R.string.btn_record),
+                    description = stringResource(R.string.btn_record_description),
+                    icon = painterResource(R.drawable.ic_mic),
+                    onClick = viewModel::onRecordAgainPressed,
+                    modifier = Modifier.weight(1.2f),
+                )
                 Spacer(Modifier.height(16.dp))
                 CancelButton(viewModel)
             }

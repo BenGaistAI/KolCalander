@@ -7,6 +7,9 @@ import com.ben.kolcalendar.KolApp
 import com.ben.kolcalendar.R
 import com.ben.kolcalendar.data.calendar.CalendarEvent
 import com.ben.kolcalendar.data.calendar.CalendarInfo
+import com.ben.kolcalendar.data.db.MemoEntity
+import com.ben.kolcalendar.voice.AudioPlayer
+import android.media.AudioAttributes
 import com.ben.kolcalendar.data.settings.AppSettings
 import com.ben.kolcalendar.data.settings.SettingsRepository
 import com.ben.kolcalendar.voice.Speaker
@@ -87,6 +90,19 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
 
     fun testMorningSummary() {
         viewModelScope.launch { container.scheduleTestMorningSummary(TEST_REMINDER_DELAY_MILLIS) }
+    }
+
+    // --- His recorded memos ---
+
+    val memos: StateFlow<List<MemoEntity>> =
+        container.memos.observeUpcoming().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    fun playMemo(memo: MemoEntity) {
+        viewModelScope.launch { AudioPlayer.play(memo.audioPath, AudioAttributes.USAGE_ASSISTANT) }
+    }
+
+    fun deleteMemo(memo: MemoEntity) {
+        viewModelScope.launch { container.memos.delete(memo.id) }
     }
 
     fun testVoice() = speaker.speak(getApplication<Application>().getString(R.string.say_voice_test))

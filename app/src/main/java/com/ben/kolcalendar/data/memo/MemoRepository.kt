@@ -7,6 +7,8 @@ import com.ben.kolcalendar.reminders.AlarmKind
 import com.ben.kolcalendar.reminders.PlannedAlarm
 import com.ben.kolcalendar.reminders.ReminderRepository
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import java.io.File
 
@@ -48,6 +50,16 @@ class MemoRepository(
     }
 
     suspend fun markDone(id: Long) = dao.markDone(id)
+
+    /** Upcoming memos for the family's list in settings. */
+    fun observeUpcoming(): Flow<List<MemoEntity>> = dao.observeAll().map { all -> all.filter { !it.done } }
+
+    /** Family deleted a memo: cancel its alarm and remove the recording. */
+    suspend fun delete(id: Long) {
+        reminders.cancelByKey("memo:$id")
+        dao.getById(id)?.let { File(it.audioPath).delete() }
+        dao.delete(id)
+    }
 
     /** Memos still to come (used by voice questions in phase 5). */
     suspend fun pending(): List<MemoEntity> = dao.getPending()

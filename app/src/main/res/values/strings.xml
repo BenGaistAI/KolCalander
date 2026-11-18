@@ -33,8 +33,12 @@
     <string name="btn_cancel">ביטול</string>
     <string name="say_memo_prompt">אחרי הצפצוף, אמור מה להזכיר לך.</string>
     <string name="say_memo_recorded">הקלטתי.</string>
-    <string name="say_memo_nothing_heard">לא שמעתי כלום. התזכורת לא נשמרה. אפשר לנסות שוב.</string>
-    <string name="say_memo_too_short">ההקלטה קצרה מדי. התזכורת לא נשמרה. אפשר לנסות שוב.</string>
+    <string name="say_memo_nothing_heard">לא שמעתי כלום. כשתהיה מוכן, לחץ על הכפתור הגדול והתחל לדבר.</string>
+    <string name="say_memo_too_short">ההקלטה קצרה מדי. כשתהיה מוכן, לחץ על הכפתור הגדול ונסה שוב.</string>
+    <string name="memo_title_ready">מוכן להקלטה</string>
+    <string name="memo_sub_ready">לחץ על הכפתור ודבר</string>
+    <string name="btn_record">הקלט</string>
+    <string name="btn_record_description">הקלט. לחץ ואמור מה להזכיר לך</string>
     <string name="say_record_failed">לא הצלחתי להקליט. בקש עזרה מהמשפחה.</string>
     <string name="say_no_mic_permission">אין לי אישור להשתמש במיקרופון. בקש עזרה מהמשפחה.</string>
     <string name="say_ask_when">מתי להזכיר לך? למשל: מחר בעשר בבוקר, או בעוד שעה.</string>
@@ -132,6 +136,13 @@
     <string name="morning_enabled">סיכום בוקר מדובר</string>
     <string name="morning_time">שעת סיכום הבוקר: %1$s</string>
     <string name="morning_test">השמע סיכום בוקר לניסיון (בעוד 15 שניות)</string>
+
+    <!-- Settings: his recorded memos -->
+    <string name="memos_title">תזכורות שהוא הקליט</string>
+    <string name="memos_none">אין תזכורות מוקלטות קרובות.</string>
+    <string name="memos_play">השמע</string>
+    <string name="memos_delete">מחק</string>
+    <string name="memos_delete_confirm">לחצו שוב למחיקה</string>
 
     <!-- Setup (family) -->
     <string name="setup_calendar_title">גישה ליומן</string>

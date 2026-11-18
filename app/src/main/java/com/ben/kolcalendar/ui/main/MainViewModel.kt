@@ -35,6 +35,15 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     private fun text(@StringRes id: Int) = getApplication<Application>().getString(id)
 
+    init {
+        // A reminder takes priority: stop listening/answering so the two don't talk over each other.
+        viewModelScope.launch {
+            container.ringingState.speaking.collect { alarmSpeaking ->
+                if (alarmSpeaking && askJob?.isActive == true) stopTalking()
+            }
+        }
+    }
+
     /**
      * Says how to use the screen once per app launch. Skipped under TalkBack, which
      * already reads the buttons and would otherwise talk over us.

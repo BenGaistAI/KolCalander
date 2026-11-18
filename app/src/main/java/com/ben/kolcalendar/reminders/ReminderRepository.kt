@@ -82,6 +82,23 @@ class ReminderRepository(
 
     suspend fun hasRinging(): Boolean = dao.getRinging().isNotEmpty()
 
+    suspend fun storedOfKind(kind: AlarmKind): List<AlarmDiff.Stored> = dao.getByKind(kind).map { it.toDiffEntry() }
+
+    /** Ends ringing alarms that no longer apply (their event was deleted or moved): no more repeats. */
+    suspend fun stopRinging(alarmIds: List<Long>) = mutex.withLock {
+        alarmIds.forEach { id ->
+            scheduler.cancel(id)
+            dao.setStatus(id, AlarmStatus.DONE)
+        }
+    }
+
+    /** Removes one alarm entirely, e.g. when the family deletes a voice memo. */
+    suspend fun cancelByKey(key: String) = mutex.withLock {
+        val alarm = dao.getByKey(key) ?: return@withLock
+        scheduler.cancel(alarm.id)
+        dao.delete(alarm.id)
+    }
+
     /** For texts built at ring time (morning summary), so the alarm screen shows them too. */
     suspend fun setSpokenText(alarmId: Long, text: String) = dao.setSpokenText(alarmId, text)
 

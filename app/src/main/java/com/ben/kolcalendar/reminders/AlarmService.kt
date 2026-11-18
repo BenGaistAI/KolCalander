@@ -14,6 +14,9 @@ import androidx.core.app.ServiceCompat
 import com.ben.kolcalendar.KolApp
 import com.ben.kolcalendar.R
 import com.ben.kolcalendar.voice.AudioPlayer
+import com.ben.kolcalendar.voice.Speaker
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -85,6 +88,10 @@ class AlarmService : Service() {
         container.ringingState.setSpeaking(true)
         try {
             container.haptics.alarmBuzz()
+            if (!hebrewVoiceWorks()) {
+                Log.w(TAG, "Hebrew TTS unavailable; playing the alarm tone so the reminder isn't silent")
+                AudioPlayer.playAlarmTone(this)
+            }
             AudioPlayer.playSequence(parts, container.alarmSpeaker, AudioAttributes.USAGE_ALARM)
         } finally {
             container.ringingState.setSpeaking(false)
@@ -97,6 +104,14 @@ class AlarmService : Service() {
             ReminderNotifications.showMissed(this, alarm.id, alarm.spokenText)
             if (!reminders.hasRinging()) stopEverything()
         }
+    }
+
+    /** Waits briefly for TTS to start (the process may have just been started by the alarm). */
+    private suspend fun hebrewVoiceWorks(): Boolean {
+        val status = withTimeoutOrNull(TTS_INIT_WAIT_MS) {
+            container.alarmSpeaker.status.first { it != Speaker.Status.INITIALIZING }
+        } ?: return true // still loading: speech is queued and will play when ready
+        return status == Speaker.Status.READY
     }
 
     private fun enterForeground(text: String) {
@@ -167,6 +182,7 @@ class AlarmService : Service() {
         private const val EXTRA_ALARM_ID = "alarm_id"
         private const val MIN_ALARM_VOLUME_FRACTION = 0.85
         private const val WAKE_LOCK_TIMEOUT_MS = 20 * 60_000L
+        private const val TTS_INIT_WAIT_MS = 4_000L
 
         fun ringIntent(context: Context, alarmId: Long) =
             Intent(context, AlarmService::class.java).setAction(ACTION_RING).putExtra(EXTRA_ALARM_ID, alarmId)

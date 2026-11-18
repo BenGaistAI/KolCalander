@@ -69,4 +69,29 @@ object AlarmDiff {
         }
         return Result(toCancel, toUpsert)
     }
+
+    /**
+     * Ringing event alarms whose event no longer exists at that time (deleted or moved in the
+     * calendar while the reminder was repeating). Their repeats should stop.
+     *
+     * Ringing alarms can't simply be compared with the planned list, because an alarm that
+     * already rang is in the past and therefore never planned again.
+     *
+     * @param present (eventId, beginMillis) of every event occurrence just read.
+     * @param readFrom start of the window that was read; older events aren't judged.
+     */
+    fun orphanedRinging(stored: List<Stored>, present: Set<Pair<Long, Long>>, readFrom: Long): List<Long> =
+        stored.filter { it.status == AlarmStatus.RINGING }.mapNotNull { alarm ->
+            val (eventId, begin) = parseEventKey(alarm.key) ?: return@mapNotNull null
+            if (begin >= readFrom && (eventId to begin) !in present) alarm.id else null
+        }
+
+    /** "event:<eventId>:<beginMillis>:<offset>" → (eventId, beginMillis). */
+    fun parseEventKey(key: String): Pair<Long, Long>? {
+        val parts = key.split(':')
+        if (parts.size != 4 || parts[0] != "event") return null
+        val id = parts[1].toLongOrNull() ?: return null
+        val begin = parts[2].toLongOrNull() ?: return null
+        return id to begin
+    }
 }

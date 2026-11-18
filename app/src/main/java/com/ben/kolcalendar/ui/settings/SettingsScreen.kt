@@ -75,6 +75,11 @@ fun SettingsScreen(
 
         HorizontalDivider(thickness = 2.dp, color = KolColors.Yellow)
 
+        // --- His recorded memos ---
+        MemosSettingsSection(viewModel)
+
+        HorizontalDivider(thickness = 2.dp, color = KolColors.Yellow)
+
         // --- Reminders ---
         SectionTitle(stringResource(R.string.settings_section_reminders))
         var testScheduled by rememberSaveable { mutableStateOf(false) }

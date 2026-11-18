@@ -40,6 +40,8 @@ class NewMemoViewModel(app: Application) : AndroidViewModel(app) {
         /** Speaking the instructions, before the beep. */
         data object Preparing : Step
         data object Recording : Step
+        /** Nothing usable was recorded; waiting (as long as he needs) for the "הקלט" button. */
+        data object ReadyToRecord : Step
         data class AskingWhen(val listening: Boolean) : Step
         data class Confirming(val spokenWhen: String, val listening: Boolean) : Step
         data object Saving : Step
@@ -61,6 +63,24 @@ class NewMemoViewModel(app: Application) : AndroidViewModel(app) {
     private var saved = false
 
     private fun text(@StringRes id: Int, vararg args: Any) = getApplication<Application>().getString(id, *args)
+
+    init {
+        // A reminder starting now would be recorded or misheard as his answer. It takes priority:
+        // drop this unfinished memo quietly and let the alarm screen take over.
+        viewModelScope.launch {
+            // "speaking", not "ringing": an alarm stays ringing quietly between its repeats.
+            container.ringingState.speaking.collect { alarmSpeaking ->
+                val step = _step.value
+                if (alarmSpeaking && step != Step.Finished && step != Step.Saving && started) {
+                    job?.cancel()
+                    recorder.stopAndDiscard()
+                    finishCancelled()
+                    speaker.stop()
+                    finish()
+                }
+            }
+        }
+    }
 
     /** Called once when the screen opens. */
     fun start() {
@@ -109,9 +129,10 @@ class NewMemoViewModel(app: Application) : AndroidViewModel(app) {
             when {
                 heardSpeech && quietFor >= END_SILENCE_MS -> return finishRecording()
                 !heardSpeech && elapsed >= NOTHING_SAID_MS -> {
+                    // Don't give up on him: stop the microphone and wait for the big button.
                     recorder.stopAndDiscard()
+                    _step.value = Step.ReadyToRecord
                     say(R.string.say_memo_nothing_heard)
-                    finish()
                     return
                 }
                 elapsed >= MAX_RECORDING_MS -> return finishRecording()
@@ -122,11 +143,14 @@ class NewMemoViewModel(app: Application) : AndroidViewModel(app) {
     /** The big "סיימתי" button. */
     fun onDoneRecordingPressed() = run { finishRecording() }
 
+    /** The big "הקלט" button, after a recording that didn't work out. */
+    fun onRecordAgainPressed() = run { beginRecording() }
+
     private suspend fun finishRecording() {
         val file = recorder.stop()
         if (file == null) {
+            _step.value = Step.ReadyToRecord
             say(R.string.say_memo_too_short)
-            finish()
             return
         }
         recording = file

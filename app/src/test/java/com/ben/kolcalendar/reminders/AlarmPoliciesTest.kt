@@ -98,6 +98,27 @@ class AlarmPoliciesTest {
     }
 
     @Test
+    fun ringingAlarmOfDeletedOrMovedEventIsOrphaned() {
+        val begin = now + 60 * minute
+        val stored = listOf(
+            stored(1, "event:7:$begin:0", AlarmStatus.RINGING),          // event 7 deleted
+            stored(2, "event:8:$begin:60", AlarmStatus.RINGING),         // event 8 still there
+            stored(3, "event:9:$begin:0", AlarmStatus.SCHEDULED),        // not ringing: diff's job
+            stored(4, "event:10:${now - 5 * 24 * 60 * minute}:0", AlarmStatus.RINGING), // outside read window
+            stored(5, "memo:3", AlarmStatus.RINGING),                    // not an event
+        )
+        val present = setOf(8L to begin)
+        assertEquals(listOf(1L), AlarmDiff.orphanedRinging(stored, present, readFrom = now - 24 * 60 * minute))
+    }
+
+    @Test
+    fun eventKeysParse() {
+        assertEquals(12L to 34L, AlarmDiff.parseEventKey("event:12:34:60"))
+        assertEquals(null, AlarmDiff.parseEventKey("memo:1"))
+        assertEquals(null, AlarmDiff.parseEventKey("event:x:34:0"))
+    }
+
+    @Test
     fun ringingOrFinishedAlarmsAreNeverCancelledOrReplaced() {
         val r = AlarmDiff.compute(
             stored = listOf(
