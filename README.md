@@ -17,7 +17,7 @@ app/src/main/java/com/ben/kolcalendar/
   MainActivity.kt        Screens of the main window (simple enum navigation).
 
   ui/main/               Grandfather's home screen: "שאל" + "תזכורת חדשה", hidden settings corner.
-  ui/memo/               "תזכורת חדשה" conversation (record → when? → confirm → save).
+  ui/memo/               "תזכורת חדשה" conversation (what? → when? → confirm → save; spoken text, not a recording).
   ui/alarm/              Full-screen reminder over the lock screen (tap anywhere / say "אישרתי").
   ui/settings/           Family settings (PIN-protected): calendar, offsets, morning summary, memos.
   ui/setup/              Family permission checklist.
@@ -42,7 +42,7 @@ app/src/main/java/com/ben/kolcalendar/
     QuestionParser       "מה יש לי מחר?" → question                      (pure, tested)
     HebrewTime           13:45 → "ברבע לשתיים"                           (pure, tested)
     HebrewAnswers        כן / לא / אישרתי                                (pure, tested)
-    MemoRecorder, AudioPlayer
+    MemoText ("תזכיר לי בדיקת דם" → "בדיקת דם"), AudioPlayer (older recorded memos)
 
   data/                  Room (alarms, memos), DataStore settings, CalendarContract reader.
 ```

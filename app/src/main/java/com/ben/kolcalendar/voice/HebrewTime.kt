@@ -14,6 +14,28 @@ object HebrewTime {
     )
     private val TENS = listOf("", "", "עשרים", "שלושים", "ארבעים", "חמישים")
 
+    val MONTHS = listOf(
+        "ינואר", "פברואר", "מרץ", "אפריל", "מאי", "יוני",
+        "יולי", "אוגוסט", "ספטמבר", "אוקטובר", "נובמבר", "דצמבר",
+    )
+
+    private val UNITS_M = listOf("", "אחד", "שניים", "שלושה", "ארבעה", "חמישה", "שישה", "שבעה", "שמונה", "תשעה")
+    private val TEENS_M = listOf(
+        "עשרה", "אחד עשר", "שנים עשר", "שלושה עשר", "ארבעה עשר",
+        "חמישה עשר", "שישה עשר", "שבעה עשר", "שמונה עשר", "תשעה עשר",
+    )
+
+    /** 1..31 in masculine words, as days of the month are said: "עשרים ואחד בנובמבר". */
+    fun masculineNumber(n: Int): String {
+        require(n in 1..31) { "only 1..31 supported: $n" }
+        return when {
+            n < 10 -> UNITS_M[n]
+            n < 20 -> TEENS_M[n - 10]
+            n % 10 == 0 -> TENS[n / 10]
+            else -> "${TENS[n / 10]} ו${UNITS_M[n % 10]}"
+        }
+    }
+
     /** 1..59 in feminine Hebrew words. */
     fun number(n: Int): String {
         require(n in 1..59) { "only 1..59 supported: $n" }

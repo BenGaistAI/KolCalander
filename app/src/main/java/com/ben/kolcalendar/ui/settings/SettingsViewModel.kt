@@ -98,7 +98,9 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
         container.memos.observeUpcoming().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     fun playMemo(memo: MemoEntity) {
-        viewModelScope.launch { AudioPlayer.play(memo.audioPath, AudioAttributes.USAGE_ASSISTANT) }
+        val audio = memo.audioPath
+        if (audio != null) viewModelScope.launch { AudioPlayer.play(audio, AudioAttributes.USAGE_ASSISTANT) }
+        else memo.text?.let { speaker.speak(it) }
     }
 
     fun deleteMemo(memo: MemoEntity) {

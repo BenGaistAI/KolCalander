@@ -6,30 +6,26 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.ben.kolcalendar.KolApp
 import com.ben.kolcalendar.R
-import com.ben.kolcalendar.voice.Beep
 import com.ben.kolcalendar.voice.HebrewAnswers
 import com.ben.kolcalendar.voice.HebrewTimeParser
 import com.ben.kolcalendar.voice.Listener
-import com.ben.kolcalendar.voice.MemoRecorder
-import kotlinx.coroutines.Dispatchers
+import com.ben.kolcalendar.voice.MemoText
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.io.File
 import java.time.LocalDateTime
 import java.time.ZoneId
 
 /**
  * The spoken "new reminder" conversation:
- *   1. "אחרי הצפצוף, אמור מה להזכיר לך" → record his memo
- *   2. "מתי להזכיר לך?" → listen → [HebrewTimeParser]
- *   3. "אזכיר לך מחר בעשר בבוקר. נכון?" → כן / לא by voice or the big buttons
- *   4. save + schedule the alarm
+ *   1. "מה להזכיר לך?" → listen → "בדיקת דם" ([MemoText] cleans it up)
+ *   2. "שמעתי: בדיקת דם. מתי להזכיר לך?" → listen → [HebrewTimeParser]
+ *   3. "אזכיר לך מחר בעשר בבוקר: בדיקת דם. נכון?" → כן / לא / a corrected time
+ *   4. save + schedule; when it fires the alarm says "תזכורת: בדיקת דם"
  *
  * Nothing ever times out on him: after a few unheard attempts it stops listening and simply
  * waits for him to press a big button.
@@ -37,13 +33,9 @@ import java.time.ZoneId
 class NewMemoViewModel(app: Application) : AndroidViewModel(app) {
 
     sealed interface Step {
-        /** Speaking the instructions, before the beep. */
-        data object Preparing : Step
-        data object Recording : Step
-        /** Nothing usable was recorded; waiting (as long as he needs) for the "הקלט" button. */
-        data object ReadyToRecord : Step
-        data class AskingWhen(val listening: Boolean) : Step
-        data class Confirming(val spokenWhen: String, val listening: Boolean) : Step
+        data class AskingWhat(val listening: Boolean) : Step
+        data class AskingWhen(val what: String, val listening: Boolean) : Step
+        data class Confirming(val what: String, val spokenWhen: String, val listening: Boolean) : Step
         data object Saving : Step
         /** Leave the screen. */
         data object Finished : Step
@@ -52,29 +44,25 @@ class NewMemoViewModel(app: Application) : AndroidViewModel(app) {
     private val container = (app as KolApp).container
     private val speaker = container.speaker
     private val listener = container.listener
-    private val recorder = MemoRecorder(app)
 
-    private val _step = MutableStateFlow<Step>(Step.Preparing)
+    private val _step = MutableStateFlow<Step>(Step.AskingWhat(listening = false))
     val step: StateFlow<Step> = _step.asStateFlow()
 
     private var started = false
     private var job: Job? = null
-    private var recording: File? = null
-    private var saved = false
+    private var what: String? = null
+    private var pendingTime: HebrewTimeParser.Result.Ok? = null
 
     private fun text(@StringRes id: Int, vararg args: Any) = getApplication<Application>().getString(id, *args)
 
     init {
-        // A reminder starting now would be recorded or misheard as his answer. It takes priority:
-        // drop this unfinished memo quietly and let the alarm screen take over.
+        // A reminder that starts speaking now would be misheard as his answer. It takes
+        // priority: drop this unfinished one quietly and let the alarm screen take over.
         viewModelScope.launch {
-            // "speaking", not "ringing": an alarm stays ringing quietly between its repeats.
             container.ringingState.speaking.collect { alarmSpeaking ->
                 val step = _step.value
-                if (alarmSpeaking && step != Step.Finished && step != Step.Saving && started) {
+                if (alarmSpeaking && started && step != Step.Finished && step != Step.Saving) {
                     job?.cancel()
-                    recorder.stopAndDiscard()
-                    finishCancelled()
                     speaker.stop()
                     finish()
                 }
@@ -86,91 +74,65 @@ class NewMemoViewModel(app: Application) : AndroidViewModel(app) {
     fun start() {
         if (started) return
         started = true
-        run { beginRecording() }
+        run { askWhat(text(R.string.say_memo_prompt)) }
     }
 
-    // ------------------------------------------------------------ 1. record
+    // ------------------------------------------------------------ 1. what?
 
-    private suspend fun beginRecording() {
+    /** The big "אמור מה" button (after he stopped answering, or to try again). */
+    fun onSayWhatPressed() = run { askWhat(text(R.string.say_memo_prompt)) }
+
+    private suspend fun askWhat(firstPrompt: String) {
         if (!listener.hasPermission()) {
             say(R.string.say_no_mic_permission)
-            finish()
-            return
+            return finish()
         }
-        _step.value = Step.Preparing
-        say(R.string.say_memo_prompt)
-        withContext(Dispatchers.IO) { Beep.play() }
+        var prompt = firstPrompt
+        repeat(MAX_LISTEN_ATTEMPTS) {
+            _step.value = Step.AskingWhat(listening = false)
+            speaker.speakAndWait(prompt)
+            _step.value = Step.AskingWhat(listening = true)
+            val result = listener.listen(WHAT_LISTEN_MS)
+            _step.value = Step.AskingWhat(listening = false)
 
-        val file = container.memos.newRecordingFile()
-        if (!recorder.start(file)) {
-            say(R.string.say_record_failed)
-            finish()
-            return
-        }
-        _step.value = Step.Recording
-        watchForSilence()
-    }
-
-    /** Stops by itself a moment after he stops talking, so he doesn't have to find a button. */
-    private suspend fun watchForSilence() {
-        var elapsed = 0L
-        var heardSpeech = false
-        var quietFor = 0L
-        while (recorder.isRecording) {
-            delay(POLL_MS)
-            elapsed += POLL_MS
-            val amp = recorder.amplitude()
-            if (amp > SPEECH_LEVEL) {
-                heardSpeech = true
-                quietFor = 0
-            } else if (amp < SILENCE_LEVEL) {
-                quietFor += POLL_MS
-            }
-            when {
-                heardSpeech && quietFor >= END_SILENCE_MS -> return finishRecording()
-                !heardSpeech && elapsed >= NOTHING_SAID_MS -> {
-                    // Don't give up on him: stop the microphone and wait for the big button.
-                    recorder.stopAndDiscard()
-                    _step.value = Step.ReadyToRecord
-                    say(R.string.say_memo_nothing_heard)
-                    return
+            prompt = when (result) {
+                is Listener.Result.Heard -> {
+                    val heard = MemoText.clean(result.alternatives)
+                    if (heard != null) {
+                        what = heard
+                        say(R.string.say_memo_heard, heard)
+                        return askWhen(text(R.string.say_ask_when))
+                    }
+                    text(R.string.say_what_not_heard)
                 }
-                elapsed >= MAX_RECORDING_MS -> return finishRecording()
+                Listener.Result.NothingHeard -> text(R.string.say_what_not_heard)
+                Listener.Result.NoInternet -> return say(R.string.say_no_internet)
+                Listener.Result.NoPermission -> {
+                    say(R.string.say_no_mic_permission)
+                    return finish()
+                }
+                Listener.Result.NotAvailable -> return say(R.string.say_recognition_unavailable)
+                is Listener.Result.Failed -> text(R.string.say_recognition_error_what)
             }
         }
-    }
-
-    /** The big "סיימתי" button. */
-    fun onDoneRecordingPressed() = run { finishRecording() }
-
-    /** The big "הקלט" button, after a recording that didn't work out. */
-    fun onRecordAgainPressed() = run { beginRecording() }
-
-    private suspend fun finishRecording() {
-        val file = recorder.stop()
-        if (file == null) {
-            _step.value = Step.ReadyToRecord
-            say(R.string.say_memo_too_short)
-            return
-        }
-        recording = file
-        say(R.string.say_memo_recorded)
-        askWhen(text(R.string.say_ask_when))
+        // Stop asking; the big "אמור מה" button stays on screen. No rush.
+        say(R.string.say_what_press_button)
     }
 
     // ------------------------------------------------------------ 2. when?
 
     /** The big "אמור מתי" button (after he stopped answering, or to try again). */
-    fun onSayWhenPressed() = run { askWhen(text(R.string.say_ask_when_short)) }
+    fun onSayWhenPressed() = run { askWhen(text(R.string.say_ask_when)) }
 
     private suspend fun askWhen(firstPrompt: String) {
+        val what = what ?: return askWhat(text(R.string.say_memo_prompt))
         var prompt = firstPrompt
         repeat(MAX_LISTEN_ATTEMPTS) {
-            _step.value = Step.AskingWhen(listening = false)
+            _step.value = Step.AskingWhen(what, listening = false)
             speaker.speakAndWait(prompt)
-            _step.value = Step.AskingWhen(listening = true)
+            _step.value = Step.AskingWhen(what, listening = true)
             val result = listener.listen(LISTEN_MS)
-            _step.value = Step.AskingWhen(listening = false)
+            _step.value = Step.AskingWhen(what, listening = false)
 
             prompt = when (result) {
                 is Listener.Result.Heard -> when (val parsed = HebrewTimeParser.parse(result.alternatives, LocalDateTime.now())) {
@@ -179,34 +141,36 @@ class NewMemoViewModel(app: Application) : AndroidViewModel(app) {
                     HebrewTimeParser.Result.NotUnderstood -> text(R.string.say_when_not_understood)
                 }
                 Listener.Result.NothingHeard -> text(R.string.say_when_not_heard)
+                Listener.Result.NoInternet -> return say(R.string.say_no_internet)
                 Listener.Result.NoPermission -> {
                     say(R.string.say_no_mic_permission)
-                    finishCancelled()
-                    finish()
-                    return
+                    return finish()
                 }
                 Listener.Result.NotAvailable -> return say(R.string.say_recognition_unavailable)
-                // Asking again won't help without internet; the "אמור מתי" button stays for later.
-                Listener.Result.NoInternet -> return say(R.string.say_no_internet)
                 is Listener.Result.Failed -> text(R.string.say_recognition_error)
             }
         }
-        // Stop asking; the big "אמור מתי" button stays on screen. No rush.
         say(R.string.say_when_press_button)
     }
 
     // ------------------------------------------------------------ 3. confirm
 
     private suspend fun confirm(parsed: HebrewTimeParser.Result.Ok) {
+        val what = what ?: return askWhat(text(R.string.say_memo_prompt))
         pendingTime = parsed
-        var prompt = text(R.string.say_confirm_when, parsed.spoken)
+        var prompt = text(R.string.say_confirm_when, parsed.spoken, what)
         repeat(MAX_CONFIRM_ATTEMPTS) {
-            _step.value = Step.Confirming(parsed.spoken, listening = false)
+            _step.value = Step.Confirming(what, parsed.spoken, listening = false)
             speaker.speakAndWait(prompt)
-            _step.value = Step.Confirming(parsed.spoken, listening = true)
+            _step.value = Step.Confirming(what, parsed.spoken, listening = true)
             val result = listener.listen(LISTEN_MS)
-            _step.value = Step.Confirming(parsed.spoken, listening = false)
+            _step.value = Step.Confirming(what, parsed.spoken, listening = false)
             if (result is Listener.Result.Heard) {
+                // He may answer with a (corrected) time instead of כן/לא: "לא, ב-21 ל-11 בשמונה".
+                val corrected = HebrewTimeParser.parse(result.alternatives, LocalDateTime.now())
+                if (corrected is HebrewTimeParser.Result.Ok) {
+                    return if (corrected.at == parsed.at) answerYes() else confirm(corrected)
+                }
                 if (HebrewAnswers.isNo(result.alternatives)) return answerNo()
                 if (HebrewAnswers.isYes(result.alternatives)) return answerYes()
             }
@@ -215,42 +179,34 @@ class NewMemoViewModel(app: Application) : AndroidViewModel(app) {
         say(R.string.say_confirm_press_button)
     }
 
-    private var pendingTime: HebrewTimeParser.Result.Ok? = null
-
     fun onYesPressed() = run { answerYes() }
     fun onNoPressed() = run { answerNo() }
 
     private suspend fun answerYes() {
         val time = pendingTime ?: return
-        val file = recording ?: return
+        val what = what ?: return
         _step.value = Step.Saving
         val triggerAt = time.at.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
         withContext(NonCancellable) {
-            container.memos.save(file, triggerAt, time.spoken, text(R.string.say_memo_alarm))
-            saved = true
+            container.memos.save(what, triggerAt, time.spoken, text(R.string.say_memo_alarm, what))
         }
-        say(R.string.say_memo_saved, time.spoken)
+        say(R.string.say_memo_saved, time.spoken, what)
         finish()
     }
 
+    /** Something was wrong (the words or the time): start over from "מה להזכיר לך?". */
     private suspend fun answerNo() {
         pendingTime = null
-        askWhen(text(R.string.say_when_again))
+        what = null
+        askWhat(text(R.string.say_memo_start_over))
     }
 
     // ------------------------------------------------------------ cancel / finish
 
     /** The big "ביטול" button, or the back button. */
     fun onCancelPressed() = run {
-        recorder.stopAndDiscard()
-        finishCancelled()
         say(R.string.say_memo_cancelled)
         finish()
-    }
-
-    private fun finishCancelled() {
-        if (!saved) recording?.delete()
-        recording = null
     }
 
     private fun finish() {
@@ -265,19 +221,9 @@ class NewMemoViewModel(app: Application) : AndroidViewModel(app) {
         job = viewModelScope.launch { block() }
     }
 
-    override fun onCleared() {
-        recorder.stopAndDiscard()
-        finishCancelled()
-        super.onCleared()
-    }
-
     private companion object {
-        const val POLL_MS = 200L
-        const val SPEECH_LEVEL = 2_500
-        const val SILENCE_LEVEL = 1_500
-        const val END_SILENCE_MS = 2_500L
-        const val NOTHING_SAID_MS = 20_000L
-        const val MAX_RECORDING_MS = 60_000L
+        /** Saying what to remember can take a moment longer than saying when. */
+        const val WHAT_LISTEN_MS = 15_000L
         const val LISTEN_MS = 10_000L
         const val MAX_LISTEN_ATTEMPTS = 3
         const val MAX_CONFIRM_ATTEMPTS = 3

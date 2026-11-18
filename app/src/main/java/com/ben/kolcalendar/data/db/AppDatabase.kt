@@ -8,9 +8,13 @@ import androidx.room.RoomDatabase
 
 @Database(
     entities = [MemoEntity::class, AlarmEntity::class],
-    version = 2,
+    version = 3,
     exportSchema = true,
-    autoMigrations = [AutoMigration(from = 1, to = 2)],
+    autoMigrations = [
+        AutoMigration(from = 1, to = 2),
+        // v3: memos.text added, memos.audioPath made optional (spoken-text memos).
+        AutoMigration(from = 2, to = 3),
+    ],
 )
 abstract class AppDatabase : RoomDatabase() {
 

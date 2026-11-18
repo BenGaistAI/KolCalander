@@ -44,7 +44,7 @@ fun MemosSettingsSection(viewModel: SettingsViewModel) {
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 val time = Instant.ofEpochMilli(memo.triggerAtMillis).atZone(ZoneId.systemDefault()).format(memoFormat)
-                Text("$time — ${memo.spokenWhen}")
+                Text("$time — ${memo.text ?: stringResource(R.string.memos_recording)}")
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     OutlinedButton(onClick = { viewModel.playMemo(memo) }) { Text(stringResource(R.string.memos_play)) }
                     OutlinedButton(onClick = {

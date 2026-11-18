@@ -59,6 +59,15 @@ class AnswersTest {
     }
 
     @Test
+    fun textMemosAreSpokenByName() {
+        val items = listOf(event("תור לרופא", 10), AgendaItem("בדיקת דם", at(15), at(15) + 1))
+        assertEquals(
+            listOf(Say("היום יש לך: בעשר תור לרופא, בשלוש בדיקת דם.")), // nothing to play
+            Answers.today(items, at(9), zone),
+        )
+    }
+
+    @Test
     fun severalMemosGetTheirTimes() {
         val parts = Answers.day("מחר", listOf(memo(10, "/a"), memo(15, "/b")), zone)
         assertEquals(

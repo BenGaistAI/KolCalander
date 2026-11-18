@@ -12,7 +12,10 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import java.io.File
 
-/** Voice memos he records himself. Audio lives in internal storage; Room keeps the rest. */
+/**
+ * Reminders he creates himself by voice. New ones are text (spoken by TTS); older ones may be
+ * recordings, whose audio lives in internal storage.
+ */
 class MemoRepository(
     private val context: Context,
     private val dao: MemoDao,
@@ -21,16 +24,15 @@ class MemoRepository(
 ) {
     private val dir: File get() = File(context.filesDir, "memos").apply { mkdirs() }
 
-    fun newRecordingFile(): File = File(dir, "memo_${clock()}.m4a")
-
     /**
-     * Saves the memo and schedules its alarm.
-     * @param alarmText TTS line spoken after his recording plays.
+     * Saves a spoken-text memo and schedules its alarm.
+     * @param text what to remind him about ("בדיקת דם").
+     * @param alarmText what the alarm says ("תזכורת: בדיקת דם").
      */
-    suspend fun save(audio: File, triggerAtMillis: Long, spokenWhen: String, alarmText: String): Long {
+    suspend fun save(text: String, triggerAtMillis: Long, spokenWhen: String, alarmText: String): Long {
         val id = dao.insert(
             MemoEntity(
-                audioPath = audio.absolutePath,
+                text = text,
                 triggerAtMillis = triggerAtMillis,
                 spokenWhen = spokenWhen,
                 createdAtMillis = clock(),
@@ -42,7 +44,6 @@ class MemoRepository(
                 kind = AlarmKind.MEMO,
                 triggerAtMillis = triggerAtMillis,
                 spokenText = alarmText,
-                audioPath = audio.absolutePath,
                 sourceId = id,
             )
         )
@@ -54,26 +55,25 @@ class MemoRepository(
     /** Upcoming memos for the family's list in settings. */
     fun observeUpcoming(): Flow<List<MemoEntity>> = dao.observeAll().map { all -> all.filter { !it.done } }
 
-    /** Family deleted a memo: cancel its alarm and remove the recording. */
+    /** Family deleted a memo: cancel its alarm and remove any recording. */
     suspend fun delete(id: Long) {
         reminders.cancelByKey("memo:$id")
-        dao.getById(id)?.let { File(it.audioPath).delete() }
+        dao.getById(id)?.audioPath?.let { File(it).delete() }
         dao.delete(id)
     }
 
-    /** Memos still to come (used by voice questions in phase 5). */
+    /** Memos still to come (for voice questions and the morning summary). */
     suspend fun pending(): List<MemoEntity> = dao.getPending()
 
-    /** Deletes memos (and their audio) a week after their time, plus any orphaned audio files. */
+    /** Deletes memos (and any audio) a week after their time, plus orphaned audio files. */
     suspend fun cleanup() = withContext(Dispatchers.IO) {
         val cutoff = clock() - KEEP_MILLIS
         val all = dao.getAll()
         all.filter { it.triggerAtMillis < cutoff }.forEach { memo ->
-            File(memo.audioPath).delete()
+            memo.audioPath?.let { File(it).delete() }
             dao.delete(memo.id)
         }
-        val kept = all.filter { it.triggerAtMillis >= cutoff }.map { File(it.audioPath).name }.toSet()
-        // Recordings left behind by an interrupted "new reminder" flow.
+        val kept = all.filter { it.triggerAtMillis >= cutoff }.mapNotNull { it.audioPath?.let(::File)?.name }.toSet()
         dir.listFiles()?.filter { it.name !in kept && it.lastModified() < clock() - ORPHAN_MILLIS }?.forEach { it.delete() }
     }
 

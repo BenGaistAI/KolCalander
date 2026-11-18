@@ -36,6 +36,16 @@ class QuestionParserTest {
     }
 
     @Test
+    fun datesLikeTheReminderParser() {
+        assertEquals(Question.Day(LocalDate.of(2026, 11, 20)), q("מה יש לי בעוד יומיים"))
+        assertEquals(Question.Day(LocalDate.of(2026, 11, 21)), q("מה יש לי ב-21/11"))
+        assertEquals(Question.Day(LocalDate.of(2026, 12, 5)), q("מה יש לי בחמישה בדצמבר"))
+        assertEquals(Question.Day(LocalDate.of(2026, 11, 25)), q("מה יש לי בעוד שבוע"))
+        // "הבא" here belongs to the day, not to "the next thing".
+        assertEquals(Question.Day(LocalDate.of(2026, 11, 27)), q("מה יש לי ביום שישי בשבוע הבא"))
+    }
+
+    @Test
     fun timeAndDate() {
         assertEquals(Question.Time, q("מה השעה"))
         assertEquals(Question.Time, q("כמה השעה עכשיו"))   // "עכשיו" must not make it "next"

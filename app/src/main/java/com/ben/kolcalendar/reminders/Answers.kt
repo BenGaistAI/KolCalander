@@ -62,7 +62,7 @@ object Answers {
 
     fun date(today: LocalDate): List<SpokenPart> {
         val dayName = if (today.dayOfWeek == DayOfWeek.SATURDAY) "שבת" else "יום ${WEEKDAY[today.dayOfWeek]}"
-        return listOf(SpokenPart.Say("היום $dayName, ${today.dayOfMonth} ב${MONTH[today.monthValue - 1]}."))
+        return listOf(SpokenPart.Say("היום $dayName, ${today.dayOfMonth} ב${HebrewTime.MONTHS[today.monthValue - 1]}."))
     }
 
     /**
@@ -84,9 +84,5 @@ object Answers {
     private val WEEKDAY = mapOf(
         DayOfWeek.SUNDAY to "ראשון", DayOfWeek.MONDAY to "שני", DayOfWeek.TUESDAY to "שלישי",
         DayOfWeek.WEDNESDAY to "רביעי", DayOfWeek.THURSDAY to "חמישי", DayOfWeek.FRIDAY to "שישי",
-    )
-    private val MONTH = listOf(
-        "ינואר", "פברואר", "מרץ", "אפריל", "מאי", "יוני",
-        "יולי", "אוגוסט", "ספטמבר", "אוקטובר", "נובמבר", "דצמבר",
     )
 }

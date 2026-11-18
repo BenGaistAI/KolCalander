@@ -72,14 +72,14 @@ Open settings: **hold "הגדרות" (bottom corner of the main screen) for 3 se
    appears under "האירועים הקרובים" → ~5 minutes later: "בעוד שעה יש לך …".
 4. **השמע סיכום בוקר לניסיון** → hear today's plan.
 5. Main screen → **שאל** → "מה יש לי מחר?".
-6. Main screen → **תזכורת חדשה** → "לקנות לחם" → "בעוד שתי דקות" → "כן" → wait.
+6. Main screen → **תזכורת חדשה** → "בדיקת דם" → "בעוד שתי דקות" → "כן" → wait for "תזכורת: בדיקת דם".
 7. Restart the phone, then repeat test 1 (checks that alarms survive a reboot).
 
 ## 6. Day-to-day for the family
 
 - **Add appointments** to the shared calendar from your own phone. Use short, speakable titles:
   "תור לרופא", "ביקור של בן". The title is read aloud as-is.
-- **Check his recorded reminders**: settings → "תזכורות שהוא הקליט". Play or delete any of them.
+- **Check the reminders he added by voice**: settings → "תזכורות שהוא הוסיף בקול". Listen to or delete any of them.
 - **Volume**: the app raises the *alarm* volume to at least 85% while a reminder speaks and
   restores it afterwards. Media volume affects answers to questions.
 - **If reminders stop**: open the setup screen (settings → "בדיקת הרשאות והגדרות טלפון") and

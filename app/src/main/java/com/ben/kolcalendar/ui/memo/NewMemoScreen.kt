@@ -42,7 +42,7 @@ import com.ben.kolcalendar.ui.components.BigButton
 import com.ben.kolcalendar.ui.memo.NewMemoViewModel.Step
 import com.ben.kolcalendar.ui.theme.KolColors
 
-/** "תזכורת חדשה": record, say when, confirm. At most 2 huge buttons at any moment. */
+/** "תזכורת חדשה": say what, say when, confirm. At most 2 huge buttons at any moment. */
 @Composable
 fun NewMemoScreen(onDone: () -> Unit) {
     val viewModel = rememberFreshMemoViewModel()
@@ -59,41 +59,24 @@ fun NewMemoScreen(onDone: () -> Unit) {
             .padding(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
+        val listening = stringResource(R.string.alarm_listening)
         val (title, subtitle) = when (val s = step) {
-            Step.Preparing -> stringResource(R.string.memo_title_preparing) to ""
-            Step.ReadyToRecord -> stringResource(R.string.memo_title_ready) to stringResource(R.string.memo_sub_ready)
-            Step.Recording -> stringResource(R.string.memo_title_recording) to stringResource(R.string.memo_sub_recording)
-            is Step.AskingWhen -> stringResource(R.string.memo_title_when) to
-                if (s.listening) stringResource(R.string.alarm_listening) else ""
-            is Step.Confirming -> "${s.spokenWhen}?" to
-                if (s.listening) stringResource(R.string.alarm_listening) else stringResource(R.string.memo_sub_confirm)
+            is Step.AskingWhat -> stringResource(R.string.memo_title_what) to if (s.listening) listening else ""
+            is Step.AskingWhen -> s.what to
+                if (s.listening) listening else stringResource(R.string.memo_title_when)
+            // The reminder itself, big; the time under it.
+            is Step.Confirming -> s.what to if (s.listening) listening else "${s.spokenWhen}?"
             Step.Saving, Step.Finished -> stringResource(R.string.memo_title_saving) to ""
         }
         StatusText(title, subtitle, Modifier.weight(0.8f))
 
         when (val s = step) {
-            Step.Preparing -> {
-                // Nothing to stop yet; only cancel is offered while the instructions play.
-                Spacer(Modifier.weight(1.2f))
-                Spacer(Modifier.height(16.dp))
-                CancelButton(viewModel)
-            }
-            Step.ReadyToRecord -> {
+            is Step.AskingWhat -> {
                 BigButton(
-                    label = stringResource(R.string.btn_record),
-                    description = stringResource(R.string.btn_record_description),
+                    label = stringResource(R.string.btn_say_what),
+                    description = stringResource(R.string.btn_say_what_description),
                     icon = painterResource(R.drawable.ic_mic),
-                    onClick = viewModel::onRecordAgainPressed,
-                    modifier = Modifier.weight(1.2f),
-                )
-                Spacer(Modifier.height(16.dp))
-                CancelButton(viewModel)
-            }
-            Step.Recording -> {
-                BigButton(
-                    label = stringResource(R.string.btn_done_recording),
-                    icon = painterResource(R.drawable.ic_check),
-                    onClick = viewModel::onDoneRecordingPressed,
+                    onClick = viewModel::onSayWhatPressed,
                     modifier = Modifier.weight(1.2f),
                 )
                 Spacer(Modifier.height(16.dp))
@@ -113,7 +96,7 @@ fun NewMemoScreen(onDone: () -> Unit) {
             is Step.Confirming -> {
                 BigButton(
                     label = stringResource(R.string.btn_yes),
-                    description = stringResource(R.string.btn_yes_description, s.spokenWhen),
+                    description = stringResource(R.string.btn_yes_description, s.spokenWhen, s.what),
                     icon = painterResource(R.drawable.ic_check),
                     onClick = viewModel::onYesPressed,
                     modifier = Modifier.weight(1f),

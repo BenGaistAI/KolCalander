@@ -17,46 +17,39 @@
     <string name="say_no_internet_short">נראה שאין חיבור לאינטרנט, ולכן אני לא מצליח להבין דיבור כרגע. נסה שוב מאוחר יותר.</string>
 
     <!-- New voice-memo reminder (grandfather) -->
-    <string name="memo_title_preparing">מיד מקליטים…</string>
-    <string name="memo_title_recording">מקליט…</string>
-    <string name="memo_sub_recording">דבר עכשיו</string>
     <string name="memo_title_when">מתי להזכיר?</string>
-    <string name="memo_sub_confirm">כן או לא?</string>
     <string name="memo_title_saving">שומר…</string>
-    <string name="btn_done_recording">סיימתי</string>
     <string name="btn_say_when">אמור מתי</string>
     <string name="btn_say_when_description">אמור מתי. לחץ ואמור מתי להזכיר לך</string>
     <string name="btn_yes">כן</string>
-    <string name="btn_yes_description">כן, להזכיר %1$s</string>
+    <string name="btn_yes_description">כן, להזכיר %1$s: %2$s</string>
     <string name="btn_no">לא</string>
-    <string name="btn_no_description">לא, לבחור זמן אחר</string>
+    <string name="btn_no_description">לא, להתחיל מחדש</string>
     <string name="btn_cancel">ביטול</string>
-    <string name="say_memo_prompt">אחרי הצפצוף, אמור מה להזכיר לך.</string>
-    <string name="say_memo_recorded">הקלטתי.</string>
-    <string name="say_memo_nothing_heard">לא שמעתי כלום. כשתהיה מוכן, לחץ על הכפתור הגדול והתחל לדבר.</string>
-    <string name="say_memo_too_short">ההקלטה קצרה מדי. כשתהיה מוכן, לחץ על הכפתור הגדול ונסה שוב.</string>
-    <string name="memo_title_ready">מוכן להקלטה</string>
-    <string name="memo_sub_ready">לחץ על הכפתור ודבר</string>
-    <string name="btn_record">הקלט</string>
-    <string name="btn_record_description">הקלט. לחץ ואמור מה להזכיר לך</string>
-    <string name="say_record_failed">לא הצלחתי להקליט. בקש עזרה מהמשפחה.</string>
+    <string name="say_memo_prompt">מה להזכיר לך?</string>
+    <string name="say_memo_heard">שמעתי: %1$s.</string>
+    <string name="say_what_not_heard">לא שמעתי. מה להזכיר לך?</string>
+    <string name="say_recognition_error_what">משהו השתבש. נסה שוב. מה להזכיר לך?</string>
+    <string name="say_what_press_button">כשתהיה מוכן, לחץ על הכפתור הגדול ואמור מה להזכיר לך.</string>
+    <string name="say_memo_start_over">בסדר, נתחיל מחדש. מה להזכיר לך?</string>
+    <string name="memo_title_what">מה להזכיר?</string>
+    <string name="btn_say_what">אמור מה</string>
+    <string name="btn_say_what_description">אמור מה. לחץ ואמור מה להזכיר לך</string>
     <string name="say_no_mic_permission">אין לי אישור להשתמש במיקרופון. בקש עזרה מהמשפחה.</string>
-    <string name="say_ask_when">מתי להזכיר לך? למשל: מחר בעשר בבוקר, או בעוד שעה.</string>
-    <string name="say_ask_when_short">מתי להזכיר לך?</string>
-    <string name="say_when_again">בסדר. מתי להזכיר לך?</string>
-    <string name="say_when_not_understood">לא הבנתי, נסה שוב. למשל: מחר בעשר בבוקר, או בעוד שעה.</string>
+    <string name="say_ask_when">מתי להזכיר לך?</string>
+    <string name="say_when_not_understood">לא הבנתי, נסה שוב. למשל: בעוד שעה, מחר בעשר בבוקר, בעוד יומיים, או בעשרים ואחד בנובמבר.</string>
     <string name="say_when_not_heard">לא שמעתי. מתי להזכיר לך?</string>
     <string name="say_when_in_past">השעה הזאת כבר עברה היום. מתי להזכיר לך?</string>
     <string name="say_when_press_button">כשתהיה מוכן, לחץ על הכפתור הגדול ואמור מתי.</string>
     <string name="say_recognition_unavailable">זיהוי הדיבור לא זמין כרגע. בקש עזרה מהמשפחה.</string>
     <string name="say_recognition_error">משהו השתבש. נסה שוב. מתי להזכיר לך?</string>
-    <string name="say_no_internet">נראה שאין חיבור לאינטרנט, ולכן אני לא מצליח להבין דיבור כרגע. כשיחזור החיבור, לחץ על הכפתור הגדול ואמור מתי.</string>
-    <string name="say_confirm_when">אזכיר לך %1$s. נכון?</string>
+    <string name="say_no_internet">נראה שאין חיבור לאינטרנט, ולכן אני לא מצליח להבין דיבור כרגע. כשיחזור החיבור, לחץ על הכפתור הגדול ונסה שוב.</string>
+    <string name="say_confirm_when">אזכיר לך %1$s: %2$s. נכון?</string>
     <string name="say_confirm_not_understood">לא הבנתי. אמור כן או לא, או לחץ על הכפתור.</string>
     <string name="say_confirm_press_button">לחץ על כן או על לא.</string>
-    <string name="say_memo_saved">התזכורת נשמרה. אזכיר לך %1$s.</string>
+    <string name="say_memo_saved">התזכורת נשמרה. אזכיר לך %1$s: %2$s.</string>
     <string name="say_memo_cancelled">ביטלתי. התזכורת לא נשמרה.</string>
-    <string name="say_memo_alarm">זאת הייתה התזכורת שהקלטת</string>
+    <string name="say_memo_alarm">תזכורת: %1$s</string>
 
     <!-- Family settings entry -->
     <string name="settings_corner">הגדרות</string>
@@ -138,7 +131,8 @@
     <string name="morning_test">השמע סיכום בוקר לניסיון (בעוד 15 שניות)</string>
 
     <!-- Settings: his recorded memos -->
-    <string name="memos_title">תזכורות שהוא הקליט</string>
+    <string name="memos_title">תזכורות שהוא הוסיף בקול</string>
+    <string name="memos_recording">(הקלטה קולית)</string>
     <string name="memos_none">אין תזכורות מוקלטות קרובות.</string>
     <string name="memos_play">השמע</string>
     <string name="memos_delete">מחק</string>

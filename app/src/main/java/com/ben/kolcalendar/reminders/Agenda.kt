@@ -58,7 +58,7 @@ class Agenda(
         if (events == null) Log.w(TAG, "calendar unreadable; answering from memos only")
         val memoItems = memos.pending()
             .filter { it.triggerAtMillis in from until to }
-            .map { AgendaItem(DaySummary.MEMO_TITLE, it.triggerAtMillis, it.triggerAtMillis + 1, audioPath = it.audioPath) }
+            .map { AgendaItem(it.text ?: DaySummary.MEMO_TITLE, it.triggerAtMillis, it.triggerAtMillis + 1, audioPath = it.audioPath) }
         return events.orEmpty().map { it.toAgendaItem() } + memoItems
     }
 
