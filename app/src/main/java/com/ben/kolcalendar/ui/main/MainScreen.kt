@@ -100,7 +100,7 @@ fun MainScreen(
     }
 }
 
-/** The question in big text, then two huge buttons: כן (yellow, ✓) and לא (white, ✕). */
+/** The question in big text, then two huge buttons: כן (green, ✓) and לא (red, ✕). */
 @Composable
 private fun ConfirmLayout(prompt: String, onYes: () -> Unit, onNo: () -> Unit) {
     Column(
@@ -129,6 +129,7 @@ private fun ConfirmLayout(prompt: String, onYes: () -> Unit, onNo: () -> Unit) {
             icon = painterResource(R.drawable.ic_check),
             onClick = onYes,
             modifier = Modifier.weight(1f),
+            containerColor = KolColors.Green,
         )
         Spacer(Modifier.height(20.dp))
         BigButton(
@@ -136,7 +137,7 @@ private fun ConfirmLayout(prompt: String, onYes: () -> Unit, onNo: () -> Unit) {
             icon = painterResource(R.drawable.ic_close),
             onClick = onNo,
             modifier = Modifier.weight(1f),
-            containerColor = KolColors.White,
+            containerColor = KolColors.Red,
         )
     }
 }

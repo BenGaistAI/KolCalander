@@ -12,6 +12,12 @@ class ContrastTest {
         "white on black" to (KolColors.White to KolColors.Black),
         "black on yellow (main button)" to (KolColors.Black to KolColors.Yellow),
         "black on white (main button)" to (KolColors.Black to KolColors.White),
+        "black on blue (new reminder)" to (KolColors.Black to KolColors.Blue),
+        "black on green (yes)" to (KolColors.Black to KolColors.Green),
+        "black on red (no / cancel)" to (KolColors.Black to KolColors.Red),
+        "black on orange (alarm)" to (KolColors.Black to KolColors.Orange),
+        "blue on black (new-reminder title)" to (KolColors.Blue to KolColors.Black),
+        "orange on black (alarm text)" to (KolColors.Orange to KolColors.Black),
     )
 
     @Test

@@ -4,13 +4,26 @@ import androidx.compose.ui.graphics.Color
 import kotlin.math.pow
 
 /**
- * The ENTIRE palette. Accessibility rule: pure black, bright yellow, white — nothing else.
+ * The ENTIRE palette. Black background; buttons are solid bright colors with black text.
  * No grays, pastels or gradients. [ContrastTest] enforces >= 7:1 (WCAG AAA) for every pair used.
+ *
+ * Each color has ONE meaning everywhere, so the grandfather can tell screens apart by color
+ * (always alongside a big icon + label, never color alone):
+ *  - Yellow: "ask" (home screen)
+ *  - White:  "new reminder" on the home screen
+ *  - Blue:   the new-reminder screen (its buttons and title)
+ *  - Green:  yes / confirm
+ *  - Red:    no / cancel
+ *  - Orange: a reminder is ringing (alarm screen)
  */
 object KolColors {
     val Black = Color(0xFF000000)
     val Yellow = Color(0xFFFFFF00)
     val White = Color(0xFFFFFFFF)
+    val Blue = Color(0xFF00E5FF)
+    val Green = Color(0xFF00E676)
+    val Red = Color(0xFFFF8A80)
+    val Orange = Color(0xFFFFAB00)
 }
 
 /** WCAG 2.x contrast ratio between two opaque colors (1.0 .. 21.0). */

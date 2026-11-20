@@ -133,7 +133,7 @@ private fun AlarmScreen(state: AlarmViewModel.UiState, listening: Boolean, onCon
         ) {
             Text(
                 stringResource(R.string.alarm_title),
-                color = KolColors.Yellow,
+                color = KolColors.Orange,
                 fontSize = 48.sp,
                 fontWeight = FontWeight.Bold,
             )
@@ -151,12 +151,12 @@ private fun AlarmScreen(state: AlarmViewModel.UiState, listening: Boolean, onCon
                 ),
                 autoSize = TextAutoSize.StepBased(minFontSize = 32.sp, maxFontSize = 64.sp),
             )
-            // Solid yellow "confirm" block: big icon + label, but the whole screen is the target.
+            // Solid orange "confirm" block: big icon + label, but the whole screen is the target.
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .weight(0.8f)
-                    .background(KolColors.Yellow, androidx.compose.foundation.shape.RoundedCornerShape(28.dp))
+                    .background(KolColors.Orange, androidx.compose.foundation.shape.RoundedCornerShape(28.dp))
                     .padding(16.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center,
@@ -179,7 +179,7 @@ private fun AlarmScreen(state: AlarmViewModel.UiState, listening: Boolean, onCon
             Spacer(Modifier.height(12.dp))
             Text(
                 stringResource(if (listening) R.string.alarm_listening else R.string.alarm_say_confirm),
-                color = KolColors.Yellow,
+                color = KolColors.Orange,
                 fontSize = 32.sp,
                 fontWeight = FontWeight.Bold,
                 textAlign = TextAlign.Center,

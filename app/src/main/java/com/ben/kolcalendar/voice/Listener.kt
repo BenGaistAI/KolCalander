@@ -27,6 +27,11 @@ import kotlin.coroutines.resume
  *    back to its online server, so recognition needs an internet connection.
  *  - Creating a recognizer right after destroying one can fail at once with
  *    SERVER_DISCONNECTED while the old service connection is torn down; retry after a pause.
+ *  - The recognizer's own end-of-speech detection waits for real silence, so with background
+ *    noise (TV, street, fan) it kept recording until the time limit. We therefore also watch
+ *    the partial results ourselves: once words were heard and no new words arrive for
+ *    [PAUSE_AFTER_WORDS_MS], we ask it to finish. Noise produces no words, so it can't keep
+ *    the recording open.
  */
 class Listener(private val context: Context) {
 
@@ -73,11 +78,19 @@ class Listener(private val context: Context) {
         val recognizer = SpeechRecognizer.createSpeechRecognizer(context)
         var finished = false
         val stopAtLimit = Runnable { if (!finished) recognizer.stopListening() }
+        var lastPartial = ""
+        val stopAfterPause = Runnable {
+            if (!finished) {
+                Log.d(TAG, "no new words for ${PAUSE_AFTER_WORDS_MS}ms, finishing")
+                recognizer.stopListening()
+            }
+        }
 
         fun finish(result: Result) {
             if (finished) return
             finished = true
             main.removeCallbacks(stopAtLimit)
+            main.removeCallbacks(stopAfterPause)
             recognizer.destroy()
             if (cont.isActive) cont.resume(result)
         }
@@ -110,7 +123,19 @@ class Listener(private val context: Context) {
             override fun onRmsChanged(rmsdB: Float) {}
             override fun onBufferReceived(buffer: ByteArray?) {}
             override fun onEndOfSpeech() {}
-            override fun onPartialResults(partialResults: Bundle?) {}
+            override fun onPartialResults(partialResults: Bundle?) {
+                val text = partialResults
+                    ?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
+                    ?.firstOrNull()
+                    ?.trim()
+                    .orEmpty()
+                // Each new word restarts the pause timer; noise alone never does.
+                if (text.isNotEmpty() && text != lastPartial) {
+                    lastPartial = text
+                    main.removeCallbacks(stopAfterPause)
+                    main.postDelayed(stopAfterPause, PAUSE_AFTER_WORDS_MS)
+                }
+            }
             override fun onEvent(eventType: Int, params: Bundle?) {}
         })
 
@@ -119,7 +144,7 @@ class Listener(private val context: Context) {
             putExtra(RecognizerIntent.EXTRA_LANGUAGE, LANGUAGE)
             putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, LANGUAGE)
             putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 5)
-            putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, false)
+            putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true) // needed for the pause detection
         }
         recognizer.startListening(intent)
         main.postDelayed(stopAtLimit, maxMillis)
@@ -129,6 +154,7 @@ class Listener(private val context: Context) {
                 if (!finished) {
                     finished = true
                     main.removeCallbacks(stopAtLimit)
+                    main.removeCallbacks(stopAfterPause)
                     recognizer.cancel()
                     recognizer.destroy()
                 }
@@ -142,6 +168,11 @@ class Listener(private val context: Context) {
         const val RETRY_DELAY_MS = 600L
         /** Time allowed for results to arrive after we ask the recognizer to stop. */
         const val RESULT_GRACE_MS = 5_000L
+        /**
+         * After words were heard, this long without a new word means he finished talking.
+         * Generous because an elderly speaker may pause mid-sentence.
+         */
+        const val PAUSE_AFTER_WORDS_MS = 2_000L
 
         // SpeechRecognizer error codes (literal values; some constants are newer than minSdk).
         const val ERROR_NETWORK_TIMEOUT = 1

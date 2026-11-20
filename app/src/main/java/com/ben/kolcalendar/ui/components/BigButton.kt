@@ -10,7 +10,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
@@ -30,7 +32,6 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.min
 import androidx.compose.ui.unit.sp
 import com.ben.kolcalendar.ui.feedback.LocalHaptics
 import com.ben.kolcalendar.ui.theme.KolColors
@@ -65,7 +66,9 @@ fun BigButton(
             .semantics { contentDescription = description },
         contentAlignment = Alignment.Center,
     ) {
-        val iconSize = min(maxHeight * 0.45f, 180.dp)
+        // The label is laid out first and the icon takes whatever height is left, so on a
+        // small screen (or with a large system font size) the icon shrinks, not the words.
+        val labelMaxHeight = maxHeight * 0.6f
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -78,12 +81,17 @@ fun BigButton(
                 painter = icon,
                 contentDescription = null,
                 tint = contentColor,
-                modifier = Modifier.size(iconSize),
+                modifier = Modifier
+                    .weight(1f, fill = false)
+                    .sizeIn(maxWidth = 180.dp, maxHeight = 180.dp)
+                    .aspectRatio(1f, matchHeightConstraintsFirst = true),
             )
             Spacer(Modifier.height(8.dp))
             BasicText(
                 text = label,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(max = labelMaxHeight),
                 maxLines = 2,
                 style = TextStyle(
                     color = contentColor,
@@ -91,8 +99,9 @@ fun BigButton(
                     fontWeight = FontWeight.Bold,
                     textAlign = TextAlign.Center,
                 ),
-                // Shrinks only if the label truly can't fit, never below the 40sp floor.
-                autoSize = TextAutoSize.StepBased(minFontSize = 40.sp, maxFontSize = 64.sp),
+                // As big as fits (up to 64sp); shrinks only when the label can't fit otherwise,
+                // so the whole word is always visible even on small phones.
+                autoSize = TextAutoSize.StepBased(minFontSize = 20.sp, maxFontSize = 64.sp),
             )
         }
     }

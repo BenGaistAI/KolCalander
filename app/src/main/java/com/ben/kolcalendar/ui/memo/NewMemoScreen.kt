@@ -78,6 +78,7 @@ fun NewMemoScreen(onDone: () -> Unit) {
                     icon = painterResource(R.drawable.ic_mic),
                     onClick = viewModel::onSayWhatPressed,
                     modifier = Modifier.weight(1.2f),
+                    containerColor = KolColors.Blue,
                 )
                 Spacer(Modifier.height(16.dp))
                 CancelButton(viewModel)
@@ -89,6 +90,7 @@ fun NewMemoScreen(onDone: () -> Unit) {
                     icon = painterResource(R.drawable.ic_mic),
                     onClick = viewModel::onSayWhenPressed,
                     modifier = Modifier.weight(1.2f),
+                    containerColor = KolColors.Blue,
                 )
                 Spacer(Modifier.height(16.dp))
                 CancelButton(viewModel)
@@ -100,6 +102,7 @@ fun NewMemoScreen(onDone: () -> Unit) {
                     icon = painterResource(R.drawable.ic_check),
                     onClick = viewModel::onYesPressed,
                     modifier = Modifier.weight(1f),
+                    containerColor = KolColors.Green,
                 )
                 Spacer(Modifier.height(16.dp))
                 BigButton(
@@ -108,7 +111,7 @@ fun NewMemoScreen(onDone: () -> Unit) {
                     icon = painterResource(R.drawable.ic_close),
                     onClick = viewModel::onNoPressed,
                     modifier = Modifier.weight(1f),
-                    containerColor = KolColors.White,
+                    containerColor = KolColors.Red,
                 )
             }
             Step.Saving, Step.Finished -> Spacer(Modifier.weight(2f))
@@ -123,7 +126,7 @@ private fun androidx.compose.foundation.layout.ColumnScope.CancelButton(viewMode
         icon = painterResource(R.drawable.ic_close),
         onClick = viewModel::onCancelPressed,
         modifier = Modifier.weight(0.8f),
-        containerColor = KolColors.White,
+        containerColor = KolColors.Red,
     )
 }
 
@@ -142,7 +145,7 @@ private fun StatusText(title: String, subtitle: String, modifier: Modifier) {
             modifier = Modifier.fillMaxWidth(),
             maxLines = 2,
             style = TextStyle(
-                color = KolColors.Yellow,
+                color = KolColors.Blue, // the new-reminder screen's color, so he knows where he is
                 fontFamily = FontFamily.SansSerif,
                 fontWeight = FontWeight.Bold,
                 textAlign = TextAlign.Center,
